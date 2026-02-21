@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rental Market Analyzer - Find the Best US Markets for Rental Properties</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+<!-- ═══ Header ═══ -->
+<header class="header">
+  <div class="header-top">
+    <h1>Rental Market Analyzer <span>| US Investment Property Markets</span></h1>
+    <div class="header-stats">
+      <div class="header-stat">
+        <div class="header-stat-value" id="stat-markets">--</div>
+        <div class="header-stat-label">Markets</div>
+      </div>
+      <div class="header-stat">
+        <div class="header-stat-value" id="stat-states">--</div>
+        <div class="header-stat-label">States</div>
+      </div>
+      <div class="header-stat">
+        <div class="header-stat-value" id="stat-median">--</div>
+        <div class="header-stat-label">US Median</div>
+      </div>
+    </div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-page="rankings">Rankings</button>
+    <button class="nav-tab" data-page="compare">Compare</button>
+    <button class="nav-tab" data-page="sources">Data Sources</button>
+  </nav>
+</header>
+
+<!-- ═══ Main Content ═══ -->
+<div class="container">
+
+  <!-- ─── Rankings Page ─── -->
+  <div class="page active" id="page-rankings">
+
+    <!-- Weight Customization -->
+    <div class="weights-panel">
+      <h3>Customize Scoring Weights</h3>
+      <div class="weight-sliders">
+        <div class="weight-slider-group">
+          <div class="weight-slider-header">
+            <span class="weight-slider-label">Affordability (vs Median)</span>
+            <span class="weight-slider-value" id="wAffordability-val">25%</span>
+          </div>
+          <input type="range" id="wAffordability" min="0" max="50" value="25">
+        </div>
+        <div class="weight-slider-group">
+          <div class="weight-slider-header">
+            <span class="weight-slider-label">Low Unemployment</span>
+            <span class="weight-slider-value" id="wUnemployment-val">20%</span>
+          </div>
+          <input type="range" id="wUnemployment" min="0" max="50" value="20">
+        </div>
+        <div class="weight-slider-group">
+          <div class="weight-slider-header">
+            <span class="weight-slider-label">Job Diversity</span>
+            <span class="weight-slider-value" id="wJobDiversity-val">20%</span>
+          </div>
+          <input type="range" id="wJobDiversity" min="0" max="50" value="20">
+        </div>
+        <div class="weight-slider-group">
+          <div class="weight-slider-header">
+            <span class="weight-slider-label">Rent-to-Price Ratio</span>
+            <span class="weight-slider-value" id="wRentToPrice-val">20%</span>
+          </div>
+          <input type="range" id="wRentToPrice" min="0" max="50" value="20">
+        </div>
+        <div class="weight-slider-group">
+          <div class="weight-slider-header">
+            <span class="weight-slider-label">Education Level</span>
+            <span class="weight-slider-value" id="wEducation-val">15%</span>
+          </div>
+          <input type="range" id="wEducation" min="0" max="50" value="15">
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-panel">
+      <div class="filter-group">
+        <label>State</label>
+        <select id="filter-state">
+          <option value="all">All States</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Max Home Price</label>
+        <select id="filter-price">
+          <option value="">Any Price</option>
+          <option value="200000">Under $200K</option>
+          <option value="300000">Under $300K</option>
+          <option value="400000">Under $400K (Near Median)</option>
+          <option value="500000">Under $500K</option>
+          <option value="750000">Under $750K</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Max Unemployment</label>
+        <select id="filter-unemployment">
+          <option value="">Any Rate</option>
+          <option value="3.0">Under 3%</option>
+          <option value="3.5">Under 3.5%</option>
+          <option value="4.0">Under 4%</option>
+          <option value="5.0">Under 5%</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Min Education</label>
+        <select id="filter-education">
+          <option value="">Any Level</option>
+          <option value="25">25%+ Bachelor's</option>
+          <option value="30">30%+ Bachelor's</option>
+          <option value="35">35%+ Bachelor's</option>
+          <option value="40">40%+ Bachelor's</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Min Score</label>
+        <select id="filter-score">
+          <option value="">Any Score</option>
+          <option value="70">70+ (B+ and above)</option>
+          <option value="65">65+ (B and above)</option>
+          <option value="60">60+ (B- and above)</option>
+          <option value="50">50+ (C and above)</option>
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" onclick="applyFilters()">Apply</button>
+        <button class="btn btn-secondary" onclick="resetFilters()">Reset</button>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards" id="summary-cards">
+      <div class="summary-card highlight">
+        <div class="summary-card-label">Top Market</div>
+        <div class="summary-card-value" id="card-top-market">--</div>
+        <div class="summary-card-detail" id="card-top-score">--</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-card-label">Markets Shown</div>
+        <div class="summary-card-value" id="card-count">--</div>
+        <div class="summary-card-detail" id="card-below-median">--</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-card-label">Avg Unemployment</div>
+        <div class="summary-card-value" id="card-avg-unemployment">--</div>
+        <div class="summary-card-detail">Across filtered markets</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-card-label">Avg Median Home</div>
+        <div class="summary-card-value" id="card-avg-price">--</div>
+        <div class="summary-card-detail" id="card-vs-national">--</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid" id="charts-area">
+      <div class="chart-card">
+        <h3>Top 10 Markets by Overall Score</h3>
+        <div class="bar-chart" id="chart-top-scores"></div>
+      </div>
+      <div class="chart-card">
+        <h3>Most Affordable Markets (vs National Median)</h3>
+        <div class="bar-chart" id="chart-affordable"></div>
+      </div>
+    </div>
+
+    <!-- Market Table -->
+    <div class="table-container">
+      <div class="table-header">
+        <div class="table-title">Market Rankings</div>
+        <div class="table-count" id="table-count">Loading...</div>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="market-table" id="market-table">
+          <thead>
+            <tr>
+              <th data-sort="rank"># <span class="sort-arrow">&#9650;</span></th>
+              <th data-sort="metro">Metro Area <span class="sort-arrow">&#9650;</span></th>
+              <th data-sort="score" class="sorted">Score <span class="sort-arrow">&#9660;</span></th>
+              <th>Grade</th>
+              <th data-sort="unemployment">Unemployment <span class="sort-arrow">&#9650;</span></th>
+              <th data-sort="jobDiversity">Job Diversity <span class="sort-arrow">&#9650;</span></th>
+              <th data-sort="education">Education <span class="sort-arrow">&#9650;</span></th>
+              <th data-sort="medianHome">Median Home <span class="sort-arrow">&#9650;</span></th>
+              <th data-sort="rentToPrice">Rent/Price <span class="sort-arrow">&#9650;</span></th>
+            </tr>
+          </thead>
+          <tbody id="market-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Compare Page ─── -->
+  <div class="page" id="page-compare">
+    <div class="filters-panel">
+      <div class="filter-group" style="min-width: 250px;">
+        <label>Market 1</label>
+        <select id="compare-market1"></select>
+      </div>
+      <div class="filter-group" style="min-width: 250px;">
+        <label>Market 2</label>
+        <select id="compare-market2"></select>
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" onclick="runComparison()">Compare</button>
+      </div>
+    </div>
+    <div id="comparison-results"></div>
+  </div>
+
+  <!-- ─── Data Sources Page ─── -->
+  <div class="page" id="page-sources">
+    <div class="data-sources" style="box-shadow: none; padding: 0; background: none;">
+      <h3 style="font-size: 1.25rem; margin-bottom: 8px;">Data Sources &amp; Methodology</h3>
+      <p style="color: var(--gray-500); margin-bottom: 24px; font-size: 0.9rem;">
+        This analyzer aggregates data from government agencies, financial institutions, and real estate platforms to score rental markets across the United States.
+      </p>
+
+      <h3>Government &amp; Economic Sources</h3>
+      <div class="source-grid" style="margin-bottom: 24px;">
+        <div class="source-card">
+          <div class="source-icon gov">B</div>
+          <div>
+            <div class="source-name">Bureau of Labor Statistics (BLS)</div>
+            <div class="source-desc">Monthly unemployment rates, employment by sector, wage data</div>
+            <span class="source-status active">Active</span>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-icon gov">C</div>
+          <div>
+            <div class="source-name">U.S. Census Bureau (ACS)</div>
+            <div class="source-desc">Educational attainment, demographics, population, income</div>
+            <span class="source-status active">Active</span>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-icon gov">E</div>
+          <div>
+            <div class="source-name">Bureau of Economic Analysis (BEA)</div>
+            <div class="source-desc">Regional GDP, per-capita income, economic growth trends</div>
+            <span class="source-status active">Active</span>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-icon finance">F</div>
+          <div>
+            <div class="source-name">Federal Reserve (FRED)</div>
+            <div class="source-desc">Interest rates, housing price indices, economic indicators</div>
+            <span class="source-status active">Active</span>
+          </div>
+        </div>
+      </div>
+
+      <h3>Real Estate &amp; MLS Data</h3>
+      <div class="source-grid" style="margin-bottom: 24px;">
+        <div class="source-card">
+          <div class="source-icon mls">Z</div>
+          <div>
+            <div class="source-name">Zillow Research</div>
+            <div class="source-desc">Home values (ZHVI), rental estimates (ZORI), market heat index</div>
+            <span class="source-status active">Active</span>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-icon mls">R</div>
+          <div>
+            <div class="source-name">Redfin Data Center</div>
+            <div class="source-desc">Median sale prices, days on market, listing inventory</div>
+            <span class="source-status active">Active</span>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-icon mls">M</div>
+          <div>
+            <div class="source-name">MLS (via RESO API)</div>
+            <div class="source-desc">Active listings, property details, transaction history</div>
+            <span class="source-status planned">API Key Required</span>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-icon mls">A</div>
+          <div>
+            <div class="source-name">Realtor.com API</div>
+            <div class="source-desc">Active listings, market trends, rental estimates</div>
+            <span class="source-status planned">API Key Required</span>
+          </div>
+        </div>
+      </div>
+
+      <h3>Financial News &amp; Analysis</h3>
+      <div class="source-grid">
+        <div class="source-card">
+          <div class="source-icon news">N</div>
+          <div>
+            <div class="source-name">National Association of Realtors</div>
+            <div class="source-desc">Housing market reports, affordability indices, forecasts</div>
+            <span class="source-status active">Active</span>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-icon finance">W</div>
+          <div>
+            <div class="source-name">Wall Street Journal / CNBC</div>
+            <div class="source-desc">Housing market news, interest rate analysis, market outlook</div>
+            <span class="source-status planned">Planned</span>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-icon news">U</div>
+          <div>
+            <div class="source-name">U.S. News Best Places</div>
+            <div class="source-desc">Metro area rankings, quality of life scores, job market data</div>
+            <span class="source-status active">Active</span>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-icon finance">H</div>
+          <div>
+            <div class="source-name">HUD / FHFA</div>
+            <div class="source-desc">Housing price index, fair market rents, housing affordability</div>
+            <span class="source-status active">Active</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 32px; padding: 20px; background: var(--gray-50); border-radius: var(--radius); border-left: 4px solid var(--primary);">
+        <h4 style="margin-bottom: 8px; color: var(--gray-800);">Scoring Methodology</h4>
+        <p style="font-size: 0.85rem; color: var(--gray-600); line-height: 1.7;">
+          Each market receives a composite score (0-100) based on five weighted factors:
+          <strong>Affordability</strong> (home values relative to the $412K national median),
+          <strong>Unemployment</strong> (lower rates indicate economic health),
+          <strong>Job Diversity</strong> (Herfindahl-style index of sector concentration),
+          <strong>Rent-to-Price Ratio</strong> (higher ratios indicate better cash flow potential), and
+          <strong>Education</strong> (bachelor's degree attainment as a proxy for workforce quality and economic resilience).
+          Weights are fully customizable via the sliders on the Rankings page.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ Market Detail Modal ═══ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-title">--</div>
+        <div class="modal-subtitle" id="modal-subtitle">--</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
