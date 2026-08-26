@@ -1,0 +1,961 @@
+<title>Signal &amp; Exit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f5f6f7;
+    --card: #fcfcfd;
+    --card-2: #eef1f3;
+    --ink: #101418;
+    --ink-2: #49525a;
+    --muted: #83898f;
+    --grid: #e2e4e6;
+    --axis: #c2c6ca;
+    --border: rgba(16,20,24,.10);
+    --accent: #2a78d6;
+    --accent-ink: #1c5cab;
+    --seq: #2a78d6;
+    --seq-soft: #9ec5f4;
+    --ord-low: #9ec5f4;
+    --ord-mid: #2a78d6;
+    --ord-high: #0d366b;
+    --div-neg: #e34948;
+    --div-mid: #e7e9ea;
+    --div-pos: #2a78d6;
+    --cat-1: #2a78d6;
+    --cat-2: #eb6834;
+    --cat-3: #1baf7a;
+    --cat-4: #eda100;
+    --tier-high-bg: #fbe9e9;  --tier-high-ink: #a02525;
+    --tier-mod-bg:  #fdf2d7;  --tier-mod-ink:  #8a5a00;
+    --tier-low-bg:  #e6f4e6;  --tier-low-ink:  #0a6b0a;
+    --good-ink: #006300;
+    --bad-ink: #a02525;
+    --dumb-a: #86b6ef;
+    --dumb-b: #0d366b;
+    --shadow: 0 1px 2px rgba(16,20,24,.05), 0 4px 14px rgba(16,20,24,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #101214;
+      --card: #1a1d20;
+      --card-2: #22262a;
+      --ink: #f2f4f5;
+      --ink-2: #b6bec5;
+      --muted: #858c93;
+      --grid: #2a2e32;
+      --axis: #3a3f44;
+      --border: rgba(255,255,255,.10);
+      --accent: #3987e5;
+      --accent-ink: #6da7ec;
+      --seq: #3987e5;
+      --seq-soft: #1c5cab;
+      --ord-low: #184f95;
+      --ord-mid: #3987e5;
+      --ord-high: #9ec5f4;
+      --div-neg: #e66767;
+      --div-mid: #34393d;
+      --div-pos: #3987e5;
+      --cat-1: #3987e5;
+      --cat-2: #d95926;
+      --cat-3: #199e70;
+      --cat-4: #c98500;
+      --tier-high-bg: #46201f;  --tier-high-ink: #f0a1a1;
+      --tier-mod-bg:  #3d3113;  --tier-mod-ink:  #ecc36a;
+      --tier-low-bg:  #1c331c;  --tier-low-ink:  #8fd48f;
+      --good-ink: #6ec46e;
+      --bad-ink: #f0a1a1;
+      --dumb-a: #1c5cab;
+      --dumb-b: #9ec5f4;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #101214;
+    --card: #1a1d20;
+    --card-2: #22262a;
+    --ink: #f2f4f5;
+    --ink-2: #b6bec5;
+    --muted: #858c93;
+    --grid: #2a2e32;
+    --axis: #3a3f44;
+    --border: rgba(255,255,255,.10);
+    --accent: #3987e5;
+    --accent-ink: #6da7ec;
+    --seq: #3987e5;
+    --seq-soft: #1c5cab;
+    --ord-low: #184f95;
+    --ord-mid: #3987e5;
+    --ord-high: #9ec5f4;
+    --div-neg: #e66767;
+    --div-mid: #34393d;
+    --div-pos: #3987e5;
+    --cat-1: #3987e5;
+    --cat-2: #d95926;
+    --cat-3: #199e70;
+    --cat-4: #c98500;
+    --tier-high-bg: #46201f;  --tier-high-ink: #f0a1a1;
+    --tier-mod-bg:  #3d3113;  --tier-mod-ink:  #ecc36a;
+    --tier-low-bg:  #1c331c;  --tier-low-ink:  #8fd48f;
+    --good-ink: #6ec46e;
+    --bad-ink: #f0a1a1;
+    --dumb-a: #1c5cab;
+    --dumb-b: #9ec5f4;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15.5px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 28px 96px; }
+  a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  h1, h2, h3 { font-family: "Archivo", "Public Sans", system-ui, sans-serif; text-wrap: balance; margin: 0; }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; }
+
+  /* ---------- header ---------- */
+  header.masthead { padding: 64px 0 40px; border-bottom: 1px solid var(--border); }
+  .eyebrow {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent-ink); margin-bottom: 18px;
+  }
+  .eyebrow .sep { color: var(--muted); margin: 0 6px; }
+  h1 { font-size: clamp(34px, 5vw, 52px); font-weight: 700; letter-spacing: -0.015em; line-height: 1.05; }
+  .subtitle { max-width: 62ch; margin-top: 18px; font-size: 17px; color: var(--ink-2); }
+  .meta-strip { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 26px; font-size: 12.5px; color: var(--muted); }
+  .meta-strip b { color: var(--ink-2); font-weight: 600; }
+  .synthetic-note {
+    margin-top: 26px; padding: 12px 16px; border: 1px dashed var(--axis); border-radius: 8px;
+    font-size: 13px; color: var(--ink-2); background: var(--card);
+  }
+
+  /* ---------- sections ---------- */
+  section { padding-top: 64px; }
+  .sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 8px; }
+  .sec-num {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 13px; font-weight: 600; color: var(--accent-ink);
+    border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; background: var(--card);
+    flex: none;
+  }
+  h2 { font-size: clamp(22px, 3vw, 30px); font-weight: 700; letter-spacing: -0.01em; }
+  h3 { font-size: 17px; font-weight: 600; margin-bottom: 10px; }
+  .sec-lede { max-width: 68ch; color: var(--ink-2); margin: 10px 0 28px; }
+  p { max-width: 72ch; }
+  .cite { font-size: 0.72em; vertical-align: super; line-height: 0; }
+  .cite a { text-decoration: none; font-weight: 600; }
+
+  /* ---------- cards & grids ---------- */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 22px 24px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-2 > .span-2 { grid-column: 1 / -1; }
+  @media (max-width: 880px) { .grid-2 { grid-template-columns: 1fr; } }
+  .chart-title { font-family: "Archivo", sans-serif; font-weight: 600; font-size: 15px; margin: 0 0 2px; }
+  .chart-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; }
+  figure { margin: 0; }
+  figcaption { font-size: 12.5px; color: var(--muted); margin-top: 10px; max-width: 60ch; }
+
+  /* ---------- KPI row ---------- */
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 20px; }
+  @media (max-width: 980px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 16px 18px; }
+  .kpi .label { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .kpi .value { font-family: "Archivo", sans-serif; font-size: 34px; font-weight: 700; line-height: 1.15; margin-top: 4px; }
+  .kpi .note { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+  .kpi .value .unit { font-size: 18px; color: var(--muted); font-weight: 600; }
+
+  /* ---------- chips & pills ---------- */
+  .chip {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+  }
+  .chip.high { background: var(--tier-high-bg); color: var(--tier-high-ink); }
+  .chip.mod  { background: var(--tier-mod-bg);  color: var(--tier-mod-ink); }
+  .chip.low  { background: var(--tier-low-bg);  color: var(--tier-low-ink); }
+  .chip.neutral { background: var(--card-2); color: var(--ink-2); }
+  .verdict { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .verdict.ok { color: var(--good-ink); }
+  .verdict.diff { color: var(--bad-ink); }
+  .verdict.shock { color: var(--tier-mod-ink); }
+
+  /* ---------- tables ---------- */
+  .tbl-scroll { overflow-x: auto; }
+  .roster-scroll { overflow: auto; max-height: 480px; border: 1px solid var(--border); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+    position: sticky; top: 0; background: var(--card); z-index: 2;
+  }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td .mono, .mono-sm { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12.5px; }
+  tr:last-child td { border-bottom: none; }
+
+  .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .filter-row .lbl { font-size: 12px; color: var(--muted); margin-right: 4px; }
+  .fbtn {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; font-weight: 500;
+    padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--card); color: var(--ink-2); cursor: pointer;
+  }
+  .fbtn:hover { background: var(--card-2); }
+  .fbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* ---------- charts ---------- */
+  .chart-wrap { position: relative; }
+  svg text { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; fill: var(--muted); }
+  svg .val { fill: var(--ink-2); font-weight: 500; }
+  svg .gridline { stroke: var(--grid); stroke-width: 1; }
+  svg .axisline { stroke: var(--axis); stroke-width: 1; }
+  svg .bar-seq { fill: var(--seq); }
+  svg .bar-hist { fill: var(--seq); }
+  svg .dot-low { fill: var(--ord-low); }
+  svg .dot-mod { fill: var(--ord-mid); }
+  svg .dot-high { fill: var(--ord-high); }
+  svg .div-neg { fill: var(--div-neg); }
+  svg .div-mid { fill: var(--div-mid); }
+  svg .div-pos { fill: var(--div-pos); }
+  svg .cat-1 { fill: var(--cat-1); } svg .cat-2 { fill: var(--cat-2); }
+  svg .cat-3 { fill: var(--cat-3); } svg .cat-4 { fill: var(--cat-4); }
+  svg .thresh { stroke: var(--axis); stroke-dasharray: 3 3; stroke-width: 1; }
+  svg .dumb-line { stroke: var(--axis); stroke-width: 2; }
+  svg .dumb-a { fill: var(--dumb-a); }
+  svg .dumb-b { fill: var(--dumb-b); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--ink-2); margin-top: 10px; }
+  .legend .key { display: inline-flex; align-items: center; gap: 7px; }
+  .swatch { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+  #tip {
+    position: fixed; z-index: 50; pointer-events: none; display: none;
+    background: var(--ink); color: var(--page);
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; line-height: 1.5;
+    padding: 7px 10px; border-radius: 7px; max-width: 300px; box-shadow: var(--shadow);
+  }
+
+  /* ---------- survey mock ---------- */
+  .survey-shell { max-width: 640px; margin: 0 auto; }
+  .survey-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+  .survey-head { padding: 20px 26px; border-bottom: 1px solid var(--border); background: var(--card-2); }
+  .survey-head .brand { font-family: "Archivo", sans-serif; font-weight: 700; font-size: 15px; }
+  .survey-head .sub { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+  .q { padding: 20px 26px; border-bottom: 1px solid var(--grid); }
+  .q:last-child { border-bottom: none; }
+  .q .qnum { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-weight: 600; letter-spacing: .1em; color: var(--accent-ink); text-transform: uppercase; }
+  .q .qtext { font-weight: 600; margin: 6px 0 12px; font-size: 15px; }
+  .q .maps { font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+  .q .maps b { color: var(--ink-2); font-weight: 600; }
+  .opt { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; color: var(--ink-2); }
+  .radio { width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid var(--axis); flex: none; }
+  .radio.sel { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 0 40%, transparent 45%); }
+  .likert { display: flex; gap: 8px; margin-top: 4px; }
+  .likert .cell {
+    flex: 1; text-align: center; padding: 8px 4px; border: 1px solid var(--border); border-radius: 8px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; color: var(--ink-2); background: var(--card);
+  }
+  .likert-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .freetext { border: 1px dashed var(--axis); border-radius: 8px; padding: 12px 14px; font-size: 13px; color: var(--muted); font-style: italic; background: var(--card); }
+  .trigger-flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 22px 0 26px; }
+  .tstep {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 13px;
+    font-size: 12.5px; color: var(--ink-2);
+  }
+  .tstep b { display: block; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink); }
+  .tarrow { color: var(--muted); font-size: 14px; }
+
+  /* ---------- callouts ---------- */
+  .callout { border-left: 3px solid var(--accent); background: var(--card); border-radius: 0 10px 10px 0; padding: 16px 20px; margin: 22px 0; }
+  .callout.warn { border-left-color: var(--div-neg); }
+  .callout .co-title { font-family: "Archivo", sans-serif; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .callout p { font-size: 14px; margin: 6px 0 0; color: var(--ink-2); }
+
+  .verdict-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 24px 0; }
+  @media (max-width: 980px) { .verdict-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  /* ---------- sources ---------- */
+  .sources { font-size: 13.5px; color: var(--ink-2); }
+  .sources li { margin-bottom: 10px; max-width: 90ch; }
+  .sources .src-tag { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; color: var(--muted); }
+
+  details { margin-top: 14px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--accent-ink); }
+  .footnote { font-size: 12.5px; color: var(--muted); margin-top: 40px; border-top: 1px solid var(--border); padding-top: 18px; max-width: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .kpi, .card { transition: transform .15s ease; }
+  }
+</style>
+
+<div class="wrap">
+
+<header class="masthead">
+  <div class="eyebrow">People Analytics<span class="sep">·</span>Prototype Briefing<span class="sep">·</span>Global Financial Services</div>
+  <h1>Signal &amp; Exit</h1>
+  <p class="subtitle">Predicting voluntary attrition from the sentiment we already collect — then closing the loop with a five-question survey triggered at resignation, so every departure tells us whether the model was right, and why it wasn't.</p>
+  <div class="meta-strip">
+    <span><b>Scope</b> · 8 LOBs &amp; Functions</span>
+    <span><b>Sample</b> · 100 employees (synthetic)</span>
+    <span><b>Leavers surveyed</b> · 10</span>
+    <span><b>Horizon</b> · 12-month voluntary attrition</span>
+    <span><b>Prepared</b> · <span class="mono">Aug 2026</span></span>
+  </div>
+  <div class="synthetic-note"><b>All data on this page is synthetic.</b> The 100 employees, their sentiment scores, and the 10 exit-survey responses were generated from a seeded statistical model calibrated to financial-services benchmarks and the academic turnover literature cited at the end. No real employee data was used. Names are invented; any resemblance is coincidental.</div>
+</header>
+
+<!-- ================================================================ -->
+<section id="evidence">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Why predict, then verify</h2></div>
+  <p class="sec-lede">Every pillar of this prototype is anchored in what the research actually says predicts turnover — which is not always what compensation committees assume.</p>
+
+  <p>Voluntary turnover in financial services runs roughly <b>10–13% annually</b> — LinkedIn's economic-graph analysis puts the sector near 10.8%<span class="cite"><a href="#src-9">[9]</a></span>, and BLS JOLTS shows finance &amp; insurance quit rates of roughly 1% per month<span class="cite"><a href="#src-8">[8]</a></span>. Replacing a departed professional costs 6–9 months of salary in the general case, and up to 2× salary for senior, licensed, or revenue-attached roles<span class="cite"><a href="#src-11">[11]</a></span>. So a 100-person business unit at these benchmarks loses 10–14 people a year, several of them regrettable.</p>
+
+  <p>Three findings from the literature shape the design:</p>
+
+  <p><b>1. Attitudes predict — and pay level barely does.</b> Meta-analyses covering hundreds of studies find job satisfaction, organizational commitment, and embeddedness among the strongest attitudinal predictors of quitting (corrected correlations around −.25 to −.30), while <i>pay level itself is one of the weakest</i> (≈ −.09)<span class="cite"><a href="#src-1">[1]</a><a href="#src-2">[2]</a></span>. What matters is perceived pay <i>fairness</i> and visible advancement — which is why our model weights sentiment about comp and career, not salary alone.</p>
+
+  <p><b>2. Employers systematically misdiagnose why people leave.</b> McKinsey's Great Attrition research found employers ranked compensation as the top driver, while employees themselves ranked not feeling valued by their organization or manager, and lack of belonging, above it<span class="cite"><a href="#src-6">[6]</a></span>. Work Institute's exit-interview database has put career development at the top of stated reasons for roughly a decade<span class="cite"><a href="#src-7">[7]</a></span>. A prediction model built only on management's assumptions inherits management's blind spots — the exit survey is the correction mechanism.</p>
+
+  <p><b>3. Some exits are shocks, not slow burns.</b> The unfolding model of turnover shows many people leave following a discrete <i>shock</i> — an unsolicited offer, a reorg, a family event — rather than progressive disengagement<span class="cite"><a href="#src-3">[3]</a></span>. Sentiment-based models cannot see shocks coming. That is not a modeling failure to fix; it is a boundary to measure, and the survey is how we measure it. Gallup finds 52% of exiting employees say their manager or organization could have done something to prevent their departure<span class="cite"><a href="#src-10">[10]</a></span> — the preventable half is the model's addressable market.</p>
+
+  <div class="callout">
+    <div class="co-title">The operating loop</div>
+    <p>Quarterly pulse sentiment → predicted 12-month leave probability per person → targeted retention actions for the high tier → <b>at every resignation, a 5-question survey within 48 hours</b> → stated reasons joined back to predictions → model re-weighted where they disagree. Predict, act, verify, correct.</p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="population">
+  <div class="sec-head"><span class="sec-num">02</span><h2>The sample: 100 people, one model</h2></div>
+  <p class="sec-lede">A synthetic business unit spanning eight LOBs and functions, five corporate levels, with the four sentiment dimensions a quarterly pulse survey would capture.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>What we know about each person</h3>
+      <div class="tbl-scroll"><table>
+        <tr><th>Field</th><th>Definition</th></tr>
+        <tr><td><b>Comp band position</b></td><td>Compa-ratio: base + bonus vs. band midpoint for level &amp; LOB (0.78–1.22)</td></tr>
+        <tr><td><b>Performance</b></td><td>Latest rating, 1–5 scale</td></tr>
+        <tr><td><b>Comp sentiment</b></td><td>Pulse item: <i>“My total comp is fair for my contribution”</i> (1–5)</td></tr>
+        <tr><td><b>Career sentiment</b></td><td><i>“I see a path to advance here”</i> (1–5)</td></tr>
+        <tr><td><b>Manager &amp; feedback</b></td><td><i>“My manager gives useful feedback and advocates for me”</i> (1–5)</td></tr>
+        <tr><td><b>Workload</b></td><td><i>“My workload and flexibility are sustainable”</i> (1–5)</td></tr>
+        <tr><td><b>Tenure / level / LOB</b></td><td>HRIS attributes; LOB carries an external-market-pull index</td></tr>
+      </table></div>
+    </div>
+    <div class="card">
+      <h3>Model weights (log-odds per unit)</h3>
+      <p style="font-size:13px;color:var(--ink-2);margin-top:0">Logistic model; weights anchored to meta-analytic effect directions<span class="cite"><a href="#src-1">[1]</a><a href="#src-2">[2]</a></span>. Sentiment enters as distance below neutral (3.0).</p>
+      <div class="tbl-scroll"><table>
+        <tr><th>Feature</th><th class="num">Weight</th><th>Anchor</th></tr>
+        <tr><td>Career sentiment</td><td class="num mono">0.88</td><td>Advancement: strongest stated reason<span class="cite"><a href="#src-7">[7]</a></span></td></tr>
+        <tr><td>Comp <i>fairness</i> sentiment</td><td class="num mono">0.62</td><td>Pay satisfaction ≫ pay level<span class="cite"><a href="#src-2">[2]</a></span></td></tr>
+        <tr><td>Manager &amp; feedback</td><td class="num mono">0.48</td><td>Leadership quality, moderate<span class="cite"><a href="#src-1">[1]</a></span></td></tr>
+        <tr><td>Workload &amp; flexibility</td><td class="num mono">0.42</td><td>Exhaustion &amp; work–life<span class="cite"><a href="#src-1">[1]</a></span></td></tr>
+        <tr><td>Below-band pay position</td><td class="num mono">2.40 <span style="color:var(--muted)">× (1−compa)</span></td><td>Only bites when materially under mid</td></tr>
+        <tr><td>Top-rated <i>and</i> under mid</td><td class="num mono">+0.85</td><td>Regrettable-attrition interaction</td></tr>
+        <tr><td>Early tenure (1–3y)</td><td class="num mono">+0.60</td><td>Turnover hazard peaks early<span class="cite"><a href="#src-5">[5]</a></span></td></tr>
+        <tr><td>External market pull (LOB)</td><td class="num mono">+0.75 <span style="color:var(--muted)">× index</span></td><td>Buy-side / fintech / competitor demand</td></tr>
+      </table></div>
+    </div>
+  </div>
+  <p style="margin-top:20px">Each person's probability rolls up these contributions; the largest single contribution becomes their <b>predicted primary driver</b> — the model's testable claim about <i>why</i>, which Section 06 checks against what leavers actually say. Tiers: <span class="chip high">High ≥ 40%</span> <span class="chip mod">Moderate 20–40%</span> <span class="chip low">Low &lt; 20%</span></p>
+</section>
+
+<!-- ================================================================ -->
+<section id="dashboard">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Dashboard: where sentiment says risk lives today</h2></div>
+  <p class="sec-lede">The current-state view an HRBP or LOB head would see each quarter — before anyone has resigned.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="label">Population</div><div class="value">100</div><div class="note">8 LOBs · 5 levels</div></div>
+    <div class="kpi"><div class="label">Predicted 12-mo attrition</div><div class="value">14<span class="unit">%</span></div><div class="note">vs. ~10.8% industry<span class="cite"><a href="#src-9">[9]</a></span></div></div>
+    <div class="kpi"><div class="label">High risk</div><div class="value">7</div><div class="note">≥ 40% leave probability</div></div>
+    <div class="kpi"><div class="label">Flagged for action</div><div class="value">23</div><div class="note">High + Moderate tiers</div></div>
+    <div class="kpi"><div class="label">Top-rated at high risk</div><div class="value">3</div><div class="note">regrettable-attrition watchlist</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card chart-wrap">
+      <p class="chart-title">Risk distribution</p>
+      <p class="chart-sub">Employees by predicted 12-month leave probability</p>
+      <div id="chart-hist"></div>
+    </div>
+    <div class="card chart-wrap">
+      <p class="chart-title">Average predicted risk by LOB</p>
+      <p class="chart-sub">External market pull and workload concentrate risk in the front office</p>
+      <div id="chart-lob"></div>
+    </div>
+    <div class="card chart-wrap">
+      <p class="chart-title">Comp sentiment by LOB</p>
+      <p class="chart-sub">Share of each LOB by pulse response: “my total comp is fair”</p>
+      <div id="chart-comp"></div>
+      <div class="legend">
+        <span class="key"><span class="swatch" style="background:var(--div-neg)"></span>Negative (&lt; 2.5)</span>
+        <span class="key"><span class="swatch" style="background:var(--div-mid);border:1px solid var(--axis)"></span>Neutral (2.5–3.4)</span>
+        <span class="key"><span class="swatch" style="background:var(--div-pos)"></span>Positive (≥ 3.5)</span>
+      </div>
+    </div>
+    <div class="card chart-wrap">
+      <p class="chart-title">Career sentiment vs. predicted risk</p>
+      <p class="chart-sub">Each dot is one employee — career sentiment is the model's heaviest input</p>
+      <div id="chart-scatter"></div>
+      <div class="legend">
+        <span class="key"><span class="swatch" style="background:var(--ord-high);border-radius:50%"></span>High tier</span>
+        <span class="key"><span class="swatch" style="background:var(--ord-mid);border-radius:50%"></span>Moderate</span>
+        <span class="key"><span class="swatch" style="background:var(--ord-low);border-radius:50%"></span>Low</span>
+      </div>
+    </div>
+    <div class="card chart-wrap span-2">
+      <p class="chart-title">Predicted primary driver — the 23 flagged employees</p>
+      <p class="chart-sub">The model's claim about <i>why</i> each flagged person might leave; Section 06 tests it</p>
+      <div id="chart-driver"></div>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:26px">
+    <div class="co-title">How to read this quarter</div>
+    <p>Risk concentrates in <b>Investment Banking (avg 24%)</b> and <b>Markets (17%)</b> — LOBs facing buy-side comp pressure — and at the <b>Director (20%)</b> and <b>VP (14%)</b> levels, the promotion-squeeze zone. Career &amp; advancement is the predicted driver for 12 of 23 flagged employees; comp fairness for 8. Note what the model <i>isn't</i> saying: manager quality is the predicted driver for only 2 — hold that thought for Section 06.</p>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3 style="margin-bottom:2px">Full roster — current sentiment &amp; predicted risk</h3>
+    <p style="font-size:12.5px;color:var(--muted);margin:2px 0 14px">All 100 employees. Filter by tier; scroll for the rest.</p>
+    <div class="filter-row" role="group" aria-label="Filter roster by risk tier">
+      <span class="lbl">Tier</span>
+      <button class="fbtn" data-tier="all" aria-pressed="true">All (100)</button>
+      <button class="fbtn" data-tier="High" aria-pressed="false">High (7)</button>
+      <button class="fbtn" data-tier="Moderate" aria-pressed="false">Moderate (16)</button>
+      <button class="fbtn" data-tier="Low" aria-pressed="false">Low (77)</button>
+    </div>
+    <div class="roster-scroll"><table id="roster">
+      <thead><tr>
+        <th>ID</th><th>Name</th><th>LOB</th><th>Level</th>
+        <th class="num">Tenure</th><th class="num">Perf</th><th class="num">Compa</th>
+        <th class="num">Comp</th><th class="num">Career</th><th class="num">Mgr</th><th class="num">Wkld</th>
+        <th class="num">P(leave)</th><th>Tier</th><th>Predicted driver</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="survey">
+  <div class="sec-head"><span class="sec-num">04</span><h2>The triggered exit survey</h2></div>
+  <p class="sec-lede">Five questions, under three minutes, fired automatically when a resignation is logged — each question exists to test one input of the prediction model.</p>
+
+  <div class="trigger-flow" aria-label="Survey trigger flow">
+    <div class="tstep"><b>Trigger</b>Resignation logged in HRIS</div><span class="tarrow">→</span>
+    <div class="tstep"><b>T + 48h</b>Mobile survey link, personal email allowed</div><span class="tarrow">→</span>
+    <div class="tstep"><b>Instrument</b>5 questions · &lt; 3 min · confidential to People Analytics</div><span class="tarrow">→</span>
+    <div class="tstep"><b>Join</b>Responses matched to pre-exit prediction</div><span class="tarrow">→</span>
+    <div class="tstep"><b>Recalibrate</b>Driver weights reviewed quarterly</div>
+  </div>
+
+  <p>Design choices follow the exit-measurement literature: keep it short (completion beats depth), separate it from the manager-run exit interview (candor requires distance from the reporting line), and mirror the pulse-survey wording exactly so exit responses are comparable, item-for-item, with the sentiment that fed the prediction<span class="cite"><a href="#src-4">[4]</a><a href="#src-10">[10]</a></span>.</p>
+
+  <div class="survey-shell" style="margin-top:28px">
+    <div class="survey-card" role="img" aria-label="Mock exit survey as a departing employee would see it, with sample answers selected">
+      <div class="survey-head">
+        <div class="brand">Your exit, in five questions</div>
+        <div class="sub">Confidential — goes to People Analytics only, never to your manager. Shown with one leaver's actual (synthetic) answers.</div>
+      </div>
+      <div class="q">
+        <div class="qnum">Q1 · Primary reason</div>
+        <div class="qtext">What is the single biggest reason you decided to leave?</div>
+        <div class="opt"><span class="radio sel"></span>Compensation (level, bonus, or deferred)</div>
+        <div class="opt"><span class="radio"></span>Career advancement / promotion prospects</div>
+        <div class="opt"><span class="radio"></span>My manager or leadership</div>
+        <div class="opt"><span class="radio"></span>Workload, flexibility, or return-to-office</div>
+        <div class="opt"><span class="radio"></span>The work itself / role fit</div>
+        <div class="opt"><span class="radio"></span>Personal or relocation</div>
+        <div class="opt"><span class="radio"></span>Other (tell us below)</div>
+        <div class="maps">Optional follow-up: destination (sector only). <b>Tests:</b> the model's predicted primary driver.</div>
+      </div>
+      <div class="q">
+        <div class="qnum">Q2 · Compensation</div>
+        <div class="qtext">My total compensation (base + bonus + deferred) was competitive with what I could earn elsewhere for similar work.</div>
+        <div class="likert"><span class="cell" style="background:var(--tier-high-bg);color:var(--tier-high-ink);font-weight:600">1</span><span class="cell">2</span><span class="cell">3</span><span class="cell">4</span><span class="cell">5</span></div>
+        <div class="likert-ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
+        <div class="maps"><b>Tests:</b> comp-fairness sentiment (same wording as the pulse item).</div>
+      </div>
+      <div class="q">
+        <div class="qnum">Q3 · Career</div>
+        <div class="qtext">I saw a realistic path to my next level, or a bigger role, here within the next two years.</div>
+        <div class="likert"><span class="cell">1</span><span class="cell">2</span><span class="cell" style="background:var(--card-2);color:var(--ink);font-weight:600">3</span><span class="cell">4</span><span class="cell">5</span></div>
+        <div class="likert-ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
+        <div class="maps"><b>Tests:</b> career sentiment — the model's heaviest-weighted input.</div>
+      </div>
+      <div class="q">
+        <div class="qnum">Q4 · Manager</div>
+        <div class="qtext">My manager gave me honest feedback, invested in my development, and advocated for me.</div>
+        <div class="likert"><span class="cell">1</span><span class="cell">2</span><span class="cell">3</span><span class="cell" style="background:var(--card-2);color:var(--ink);font-weight:600">4</span><span class="cell">5</span></div>
+        <div class="likert-ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
+        <div class="maps"><b>Tests:</b> manager &amp; feedback sentiment — the input the join shows we under-weight.</div>
+      </div>
+      <div class="q">
+        <div class="qnum">Q5 · The counterfactual</div>
+        <div class="qtext">Would you consider returning to the firm? And what one change would most likely have kept you here another year?</div>
+        <div class="opt"><span class="radio sel"></span>Yes&nbsp;&nbsp;<span class="radio" style="margin-left:14px"></span>Maybe&nbsp;&nbsp;<span class="radio" style="margin-left:14px"></span>No</div>
+        <div class="freetext">“A market-rate adjustment at year-end. My bonus was cut while my desk's revenue grew.”</div>
+        <div class="maps"><b>Tests:</b> preventability<span class="cite"><a href="#src-10">[10]</a></span> and the boomerang pipeline; free text names the retention lever we missed.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="leavers">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Ten resignations, ten surveys</h2></div>
+  <p class="sec-lede">Over the following two quarters, 10 of the 100 resign — in line with the unit's predicted rate. Every one completes the triggered survey. Here is each exit against what the model had said.</p>
+
+  <div class="card">
+    <div class="tbl-scroll"><table id="leaver-table">
+      <thead><tr>
+        <th>Leaver</th><th>LOB · Level</th>
+        <th class="num">Pre-exit P(leave)</th><th>Tier</th>
+        <th>Model's predicted driver</th><th>Survey: stated reason (Q1)</th>
+        <th class="num">Q2</th><th class="num">Q3</th><th class="num">Q4</th><th>Return?</th>
+        <th>Destination</th><th class="num">Comp Δ</th><th>Verdict</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <figcaption>Q2–Q4 are the survey Likert answers (comp competitive / career path / manager &amp; feedback, 1–5). Verdict compares stated reason with predicted driver: <span class="verdict ok">✓ confirms</span> · <span class="verdict diff">✗ contradicts</span> · <span class="verdict shock">◐ shock / unpredictable</span></figcaption>
+  </div>
+
+  <div class="grid-2" style="margin-top:20px">
+    <div class="card chart-wrap">
+      <p class="chart-title">Stated primary reason (Q1)</p>
+      <p class="chart-sub">Ten leavers</p>
+      <div id="chart-reasons"></div>
+    </div>
+    <div class="card chart-wrap">
+      <p class="chart-title">What leavers said on the way out (Q2–Q4)</p>
+      <p class="chart-sub">Mean Likert response across the ten surveys</p>
+      <div id="chart-likert"></div>
+      <figcaption style="margin-top:8px">Everything sits below neutral except manager sentiment — and 7 of 10 would consider returning. These are largely preventable, lever-specific exits, not burned bridges.</figcaption>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:24px">
+    <div class="co-title">Free-text answers to “what one change would have kept you?”</div>
+    <p id="lever-quotes"></p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="join">
+  <div class="sec-head"><span class="sec-num">06</span><h2>The join: where surveys strengthen the model, and where they break it</h2></div>
+  <p class="sec-lede">Ten surveys are a validation set. Scored honestly, they confirm the model's core, expose one systematic bias, and mark the boundary of what prediction can ever do.</p>
+
+  <div class="verdict-grid">
+    <div class="kpi"><div class="label">Detection (recall)</div><div class="value">7<span class="unit">/10</span></div><div class="note">leavers pre-flagged High or Moderate; 6 were High</div></div>
+    <div class="kpi"><div class="label">Risk lift</div><div class="value">2.7<span class="unit">×</span></div><div class="note">leavers' avg pre-exit risk (38%) vs. population (14%)</div></div>
+    <div class="kpi"><div class="label">Driver concordance</div><div class="value">5<span class="unit">/7</span></div><div class="note">flagged leavers whose stated reason matched the predicted driver</div></div>
+    <div class="kpi"><div class="label">True shocks</div><div class="value">2<span class="unit">/10</span></div><div class="note">unsolicited offer, relocation — invisible to any sentiment model<span class="cite"><a href="#src-3">[3]</a></span></div></div>
+  </div>
+
+  <h3 style="margin-top:30px">What the surveys strengthen</h3>
+  <p><b>The ranking works.</b> Six of the seven High-tier employees left within two quarters; leavers carried 2.7× the population's average risk. Prioritizing retention conversations by model tier would have put HR in front of 7 of these 10 people <i>before</i> they resigned — with 23 flagged, that is 7 saves attempted for 23 conversations, not 100.</p>
+  <p><b>The comp story is about fairness, not level.</b> All four leavers who cited compensation scored their comp <i>competitiveness</i> at 1–3 on Q2, and three sat below band mid despite strong ratings. The fourth (E025) was paid at band — and left for a +30% hedge-fund offer that arrived unsolicited. This is exactly the meta-analytic result: pay level barely predicts; pay <i>fairness</i> and outside alternatives do<span class="cite"><a href="#src-1">[1]</a><a href="#src-2">[2]</a></span>. The survey lets us separate a comp-band problem (fixable in-cycle) from a structural buy-side gap (fixable only with deferred-comp design).</p>
+
+  <h3 style="margin-top:26px">What the surveys weaken</h3>
+  <p><b>Manager quality is under-weighted — systematically.</b> The model named manager &amp; feedback as primary driver for only 2 of 23 flagged employees, yet 2 of 10 leavers stated it as their reason, and both scored Q4 at 1. One (E082) was flagged High but for the wrong reason — the retention conversation would have offered a promotion timeline when the lever was a reporting-line change. The other (E034) was the model's worst miss: predicted risk 3%, gone in a quarter. The free text explains it: <i>“Everything changed after the March reorg — the survey data you have predates it.”</i> Pulse sentiment goes stale the day a manager changes; McKinsey and Gallup both put relational drivers above comp in leavers' own accounts<span class="cite"><a href="#src-6">[6]</a><a href="#src-10">[10]</a></span>, and our instrument now shows the same skew.</p>
+  <p><b>A five-day RTO mandate showed up as a career problem.</b> E090 was flagged High with career as predicted driver — the survey says flexibility, Q2 of 4 (comp was fine), and “keeping two remote days” as the retention lever. Sentiment collected before a policy change attributes the resulting risk to whatever was already low. Policy events need to enter the model as events.</p>
+
+  <h3 style="margin-top:26px">Recalibration: what changes in the model</h3>
+  <div class="grid-2">
+    <div class="card chart-wrap">
+      <p class="chart-title">Driver weights — current vs. proposed</p>
+      <p class="chart-sub">Re-weighted from ten joined surveys; review again at n = 30</p>
+      <div id="chart-dumbbell"></div>
+      <div class="legend">
+        <span class="key"><span class="swatch" style="background:var(--dumb-a);border-radius:50%"></span>Current</span>
+        <span class="key"><span class="swatch" style="background:var(--dumb-b);border-radius:50%"></span>Proposed</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>New features the surveys justify</h3>
+      <div class="tbl-scroll"><table>
+        <tr><th>Feature</th><th>Why (evidence from the join)</th></tr>
+        <tr><td><b>Manager-change event</b> (last 6 mo)</td><td>E034: risk 3% → resigned after reorg; sentiment predated the event</td></tr>
+        <tr><td><b>Sentiment recency decay</b></td><td>Weight pulse scores by age; a 5-month-old “4” is not a “4”</td></tr>
+        <tr><td><b>Policy-event flags</b> (RTO, comp-structure changes)</td><td>E090: flexibility exit misread as career; policy shocks need their own term</td></tr>
+        <tr><td><b>External-offer pressure index</b> (desk-level market data)</td><td>E025: at-band, high-sentiment, gone for +30%; desk-level poaching intensity is measurable even when individual shocks aren't</td></tr>
+      </table></div>
+      <p style="font-size:13.5px;color:var(--ink-2)">Backtesting the re-weighted model on these 10: the manager-change flag and recency decay catch E034, lifting recall from 7 to 8 of 10. E025 and E088 stay unpredictable — by design of the world, not the model<span class="cite"><a href="#src-3">[3]</a></span>. The honest ceiling for a sentiment-driven model here is ~80% recall; the residual is managed with embeddedness-building and stay interviews, not more features<span class="cite"><a href="#src-4">[4]</a></span>.</p>
+    </div>
+  </div>
+
+  <div class="callout warn" style="margin-top:24px">
+    <div class="co-title">Governance guardrails</div>
+    <p>Individual risk scores are decision support for retention investment — never an input to performance ratings, comp decisions, or termination. Access limited to HR; scores expire with each refresh; adverse-impact testing on every recalibration (attrition models can encode bias in who gets retention offers<span class="cite"><a href="#src-5">[5]</a></span>); survey responses reported to the business only in aggregates of 5+.</p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="next">
+  <div class="sec-head"><span class="sec-num">07</span><h2>What this buys us</h2></div>
+  <p class="sec-lede">Run at firm scale, the loop converts every resignation from a lagging indicator into a labeled training example — and every quarter the model gets a little harder to surprise.</p>
+  <div class="grid-2">
+    <div class="card"><h3>Immediate (this quarter)</h3>
+      <p style="font-size:14px;color:var(--ink-2)">Stand up the trigger in the HRIS and start the survey with all voluntary leavers — the join needs labels more than the model needs features. Take the 23-person flagged list into HRBP retention reviews: comp-band corrections for the 3 top-rated-under-mid cases, promotion-timeline commitments for the 12 career-driver cases. Six of seven High-tier people left in this simulation; every one was a conversation we could have had first.</p></div>
+    <div class="card"><h3>Structural (this year)</h3>
+      <p style="font-size:14px;color:var(--ink-2)">Add manager-change and policy-event features; apply recency decay; buy or build a desk-level external-offer index for front-office LOBs. Track three numbers quarterly on this page's scorecard: recall of leavers, driver concordance, and share of exits stating a preventable reason. Route the 7-of-10 who would return into a structured boomerang pipeline — in this market, re-hiring a known performer beats a cold search<span class="cite"><a href="#src-9">[9]</a></span>.</p></div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="sources">
+  <div class="sec-head"><span class="sec-num">A</span><h2>Sources</h2></div>
+  <ol class="sources">
+    <li id="src-1"><span class="src-tag">ACADEMIC</span> Rubenstein, A. L., Eberly, M. B., Lee, T. W., &amp; Mitchell, T. R. (2018). Surveying the forest: A meta-analysis, moderator investigation, and future-oriented discussion of the antecedents of voluntary employee turnover. <i>Personnel Psychology, 71</i>(1), 23–65. <a href="https://doi.org/10.1111/peps.12226">doi:10.1111/peps.12226</a></li>
+    <li id="src-2"><span class="src-tag">ACADEMIC</span> Griffeth, R. W., Hom, P. W., &amp; Gaertner, S. (2000). A meta-analysis of antecedents and correlates of employee turnover. <i>Journal of Management, 26</i>(3), 463–488. <a href="https://doi.org/10.1177/014920630002600305">doi:10.1177/014920630002600305</a></li>
+    <li id="src-3"><span class="src-tag">ACADEMIC</span> Lee, T. W., &amp; Mitchell, T. R. (1994). An alternative approach: The unfolding model of voluntary employee turnover. <i>Academy of Management Review, 19</i>(1), 51–89. <a href="https://doi.org/10.5465/amr.1994.9410122008">doi:10.5465/amr.1994.9410122008</a></li>
+    <li id="src-4"><span class="src-tag">ACADEMIC</span> Mitchell, T. R., Holtom, B. C., Lee, T. W., Sablynski, C. J., &amp; Erez, M. (2001). Why people stay: Using job embeddedness to predict voluntary turnover. <i>Academy of Management Journal, 44</i>(6), 1102–1121. <a href="https://doi.org/10.5465/3069391">doi:10.5465/3069391</a></li>
+    <li id="src-5"><span class="src-tag">ACADEMIC</span> Hom, P. W., Lee, T. W., Shaw, J. D., &amp; Hausknecht, J. P. (2017). One hundred years of employee turnover theory and research. <i>Journal of Applied Psychology, 102</i>(3), 530–545. <a href="https://doi.org/10.1037/apl0000103">doi:10.1037/apl0000103</a></li>
+    <li id="src-6"><span class="src-tag">INDUSTRY</span> De Smet, A., Dowling, B., Mugayar-Baldocchi, M., &amp; Schaninger, B. (2021). “Great Attrition” or “Great Attraction”? The choice is yours. <i>McKinsey Quarterly.</i> <a href="https://www.mckinsey.com/capabilities/people-and-organizational-performance/our-insights/great-attrition-or-great-attraction-the-choice-is-yours">mckinsey.com</a></li>
+    <li id="src-7"><span class="src-tag">INDUSTRY</span> Work Institute. <i>Retention Report</i> (annual). Career development has led stated exit reasons for ~a decade of exit-interview data. <a href="https://workinstitute.com/retention-reports/">workinstitute.com</a></li>
+    <li id="src-8"><span class="src-tag">INDUSTRY</span> U.S. Bureau of Labor Statistics. <i>Job Openings and Labor Turnover Survey (JOLTS)</i> — quits rate, finance &amp; insurance. <a href="https://www.bls.gov/jlt/">bls.gov/jlt</a></li>
+    <li id="src-9"><span class="src-tag">INDUSTRY</span> LinkedIn Economic Graph / Talent Insights: industry turnover benchmarks; financial-services attrition ≈ 10.8%. <a href="https://www.linkedin.com/business/talent/blog/talent-strategy/industries-with-the-highest-turnover-rates">linkedin.com</a></li>
+    <li id="src-10"><span class="src-tag">INDUSTRY</span> Gallup (2019). <i>This Fixable Problem Costs U.S. Businesses $1 Trillion.</i> 52% of voluntarily exiting employees say their manager or organization could have prevented their departure. <a href="https://www.gallup.com/workplace/247391/fixable-problem-costs-businesses-trillion.aspx">gallup.com</a></li>
+    <li id="src-11"><span class="src-tag">INDUSTRY</span> SHRM. Talent-acquisition and cost-per-hire benchmarking; replacement cost commonly estimated at 6–9 months of salary, higher for specialized/senior roles. <a href="https://www.shrm.org/topics-tools/news/benefits-compensation/to-have-and-to-hold--amid-the-great-resignation">shrm.org</a></li>
+  </ol>
+  <p class="footnote">Prototype briefing on fully synthetic data · Model: logistic, seeded generation, weights anchored to sources [1][2][5] · Benchmarks: [8][9][11] · Survey design: [4][6][7][10] · Prepared for internal HR discussion — not a production risk system.</p>
+</section>
+
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const DATA = {"employees":[{"id":"E001","name":"Amara Goldstein","lob":"Markets & Securities","level":"Vice President","tenure":11.8,"perf":2,"compa":0.97,"compSent":3.2,"careerSent":2.7,"mgrSent":3.2,"workload":3.5,"risk":0.13,"tier":"Low","driver":"Career & advancement","baseK":267},{"id":"E002","name":"Chioma Amini","lob":"Markets & Securities","level":"Director","tenure":1.2,"perf":3,"compa":1.01,"compSent":1.9,"careerSent":2.9,"mgrSent":2.1,"workload":1.8,"risk":0.59,"tier":"High","driver":"Comp fairness","baseK":404},{"id":"E003","name":"Rosa Larsen","lob":"Markets & Securities","level":"Director","tenure":1.6,"perf":4,"compa":1.04,"compSent":2.9,"careerSent":3,"mgrSent":2.6,"workload":3,"risk":0.25,"tier":"Moderate","driver":"Manager & feedback","baseK":416},{"id":"E004","name":"Robert Doyle","lob":"Markets & Securities","level":"Director","tenure":1.6,"perf":4,"compa":1.06,"compSent":3.1,"careerSent":3.4,"mgrSent":3.3,"workload":2.9,"risk":0.13,"tier":"Low","driver":"Workload & flexibility","baseK":424},{"id":"E005","name":"Mei Hale","lob":"Markets & Securities","level":"Analyst","tenure":3.2,"perf":3,"compa":1.03,"compSent":2.5,"careerSent":2.8,"mgrSent":2.4,"workload":3.2,"risk":0.22,"tier":"Moderate","driver":"Comp fairness","baseK":132},{"id":"E006","name":"Diego Rahman","lob":"Markets & Securities","level":"Associate","tenure":3.3,"perf":2,"compa":0.96,"compSent":3.3,"careerSent":3.5,"mgrSent":3.2,"workload":3.1,"risk":0.1,"tier":"Low","driver":"Workload & flexibility","baseK":178},{"id":"E007","name":"Mark Pierce","lob":"Markets & Securities","level":"Director","tenure":1.8,"perf":3,"compa":1.04,"compSent":3.2,"careerSent":2.9,"mgrSent":3.6,"workload":3.2,"risk":0.15,"tier":"Low","driver":"Career & advancement","baseK":416},{"id":"E008","name":"Daniel Marino","lob":"Markets & Securities","level":"Analyst","tenure":1.3,"perf":3,"compa":0.96,"compSent":3,"careerSent":3.2,"mgrSent":2.6,"workload":2.7,"risk":0.25,"tier":"Moderate","driver":"Manager & feedback","baseK":123},{"id":"E009","name":"Beatriz Cohen","lob":"Markets & Securities","level":"Vice President","tenure":1.8,"perf":3,"compa":1.04,"compSent":3.2,"careerSent":3.2,"mgrSent":4.7,"workload":3.1,"risk":0.08,"tier":"Low","driver":"Workload & flexibility","baseK":286},{"id":"E010","name":"Lin Volkov","lob":"Markets & Securities","level":"Vice President","tenure":2.5,"perf":3,"compa":0.94,"compSent":3.6,"careerSent":3.4,"mgrSent":3.4,"workload":3.2,"risk":0.1,"tier":"Low","driver":"Workload & flexibility","baseK":259},{"id":"E011","name":"Nadia Pierce","lob":"Markets & Securities","level":"Analyst","tenure":2.3,"perf":3,"compa":1.05,"compSent":2.6,"careerSent":3.5,"mgrSent":3.1,"workload":3.1,"risk":0.16,"tier":"Low","driver":"Comp fairness","baseK":134},{"id":"E012","name":"Omar Laurent","lob":"Markets & Securities","level":"Vice President","tenure":7.8,"perf":3,"compa":1.07,"compSent":3.8,"careerSent":2.2,"mgrSent":2.7,"workload":3.4,"risk":0.15,"tier":"Low","driver":"Career & advancement","baseK":294},{"id":"E013","name":"Omar Eze","lob":"Markets & Securities","level":"Managing Director","tenure":2.8,"perf":3,"compa":0.93,"compSent":3.6,"careerSent":3.6,"mgrSent":3.5,"workload":3.3,"risk":0.08,"tier":"Low","driver":"Workload & flexibility","baseK":605},{"id":"E014","name":"Nora Frost","lob":"Markets & Securities","level":"Vice President","tenure":1.9,"perf":3,"compa":1.09,"compSent":3.7,"careerSent":2.9,"mgrSent":3.7,"workload":2.8,"risk":0.12,"tier":"Low","driver":"Career & advancement","baseK":300},{"id":"E015","name":"Hassan Amini","lob":"Markets & Securities","level":"Associate","tenure":2.1,"perf":3,"compa":1.09,"compSent":4,"careerSent":3.3,"mgrSent":4.1,"workload":3.2,"risk":0.05,"tier":"Low","driver":"Workload & flexibility","baseK":202},{"id":"E016","name":"Tara Rahman","lob":"Markets & Securities","level":"Director","tenure":3.5,"perf":3,"compa":1.08,"compSent":3.2,"careerSent":3.4,"mgrSent":3.3,"workload":2.5,"risk":0.09,"tier":"Low","driver":"Workload & flexibility","baseK":432},{"id":"E017","name":"Grace Eze","lob":"Investment Banking","level":"Associate","tenure":1.2,"perf":5,"compa":0.93,"compSent":2.3,"careerSent":2.5,"mgrSent":2.1,"workload":2,"risk":0.81,"tier":"High","driver":"Comp fairness","baseK":172},{"id":"E018","name":"Peter Sokolov","lob":"Investment Banking","level":"Director","tenure":5.9,"perf":3,"compa":0.99,"compSent":3.5,"careerSent":3.1,"mgrSent":2.8,"workload":3.1,"risk":0.1,"tier":"Low","driver":"Manager & feedback","baseK":396},{"id":"E019","name":"Sean Liu","lob":"Investment Banking","level":"Associate","tenure":1.2,"perf":3,"compa":0.98,"compSent":2.9,"careerSent":2.6,"mgrSent":3.3,"workload":2.5,"risk":0.32,"tier":"Moderate","driver":"Career & advancement","baseK":181},{"id":"E020","name":"Rachel Laurent","lob":"Investment Banking","level":"Analyst","tenure":1.4,"perf":3,"compa":1,"compSent":3.7,"careerSent":3.7,"mgrSent":3.8,"workload":3.4,"risk":0.05,"tier":"Low","driver":"Workload & flexibility","baseK":128},{"id":"E021","name":"Grace Larsen","lob":"Investment Banking","level":"Associate","tenure":7,"perf":3,"compa":0.86,"compSent":3.8,"careerSent":2.9,"mgrSent":3.4,"workload":2.3,"risk":0.14,"tier":"Low","driver":"Workload & flexibility","baseK":159},{"id":"E022","name":"Adam Baumann","lob":"Investment Banking","level":"Vice President","tenure":5.3,"perf":2,"compa":1,"compSent":3,"careerSent":3.3,"mgrSent":2.9,"workload":3,"risk":0.16,"tier":"Low","driver":"Manager & feedback","baseK":275},{"id":"E023","name":"Oliver Barrow","lob":"Investment Banking","level":"Analyst","tenure":6.2,"perf":3,"compa":1.02,"compSent":3,"careerSent":2.5,"mgrSent":3.3,"workload":2.8,"risk":0.18,"tier":"Low","driver":"Career & advancement","baseK":131},{"id":"E024","name":"Diego Lindqvist","lob":"Investment Banking","level":"Analyst","tenure":1.3,"perf":3,"compa":0.97,"compSent":3.3,"careerSent":3.4,"mgrSent":3.4,"workload":3.6,"risk":0.1,"tier":"Low","driver":"Comp fairness","baseK":124},{"id":"E025","name":"Rosa Sokolov","lob":"Investment Banking","level":"Associate","tenure":4.6,"perf":3,"compa":0.96,"compSent":4.5,"careerSent":3.6,"mgrSent":3.4,"workload":3.4,"risk":0.03,"tier":"Low","driver":"Workload & flexibility","baseK":178},{"id":"E026","name":"Robert Bennett","lob":"Investment Banking","level":"Associate","tenure":11.1,"perf":3,"compa":0.92,"compSent":1.7,"careerSent":2.2,"mgrSent":3.7,"workload":2.7,"risk":0.32,"tier":"Moderate","driver":"Comp fairness","baseK":170},{"id":"E027","name":"David Rahman","lob":"Investment Banking","level":"Vice President","tenure":3.4,"perf":3,"compa":0.96,"compSent":3.2,"careerSent":3.4,"mgrSent":2.9,"workload":2.5,"risk":0.12,"tier":"Low","driver":"Workload & flexibility","baseK":264},{"id":"E028","name":"Omar Lindqvist","lob":"Investment Banking","level":"Vice President","tenure":2.9,"perf":2,"compa":0.99,"compSent":3.4,"careerSent":3,"mgrSent":3.4,"workload":3.5,"risk":0.19,"tier":"Low","driver":"Career & advancement","baseK":272},{"id":"E029","name":"Mei Liu","lob":"Investment Banking","level":"Director","tenure":3.1,"perf":4,"compa":1.06,"compSent":2.2,"careerSent":2.2,"mgrSent":2.1,"workload":1.7,"risk":0.58,"tier":"High","driver":"Career & advancement","baseK":424},{"id":"E030","name":"Peter Marino","lob":"Wealth Management","level":"Associate","tenure":5.8,"perf":3,"compa":0.95,"compSent":3.4,"careerSent":4.3,"mgrSent":3.5,"workload":3.6,"risk":0.02,"tier":"Low","driver":"Comp fairness","baseK":176},{"id":"E031","name":"Sam Reyes","lob":"Wealth Management","level":"Vice President","tenure":4.3,"perf":2,"compa":1.01,"compSent":2.4,"careerSent":2.5,"mgrSent":3,"workload":3.1,"risk":0.26,"tier":"Moderate","driver":"Career & advancement","baseK":278},{"id":"E032","name":"Brian Quinn","lob":"Wealth Management","level":"Analyst","tenure":11.4,"perf":3,"compa":1.02,"compSent":3,"careerSent":3.3,"mgrSent":2.6,"workload":3.8,"risk":0.05,"tier":"Low","driver":"Manager & feedback","baseK":131},{"id":"E033","name":"Anya Ali","lob":"Wealth Management","level":"Vice President","tenure":0.9,"perf":3,"compa":0.97,"compSent":2.9,"careerSent":4.1,"mgrSent":3.9,"workload":3.9,"risk":0.02,"tier":"Low","driver":"Comp fairness","baseK":267},{"id":"E034","name":"Maya Cohen","lob":"Wealth Management","level":"Vice President","tenure":1,"perf":4,"compa":1.07,"compSent":4.8,"careerSent":3.5,"mgrSent":3.3,"workload":3.6,"risk":0.03,"tier":"Low","driver":"Manager & feedback","baseK":294},{"id":"E035","name":"Tomás Fuentes","lob":"Wealth Management","level":"Vice President","tenure":4.9,"perf":3,"compa":1.09,"compSent":2.1,"careerSent":2.1,"mgrSent":2.9,"workload":2.4,"risk":0.35,"tier":"Moderate","driver":"Career & advancement","baseK":300},{"id":"E036","name":"Peter Tanaka","lob":"Wealth Management","level":"Associate","tenure":1.7,"perf":4,"compa":1.06,"compSent":3.8,"careerSent":4.2,"mgrSent":3.3,"workload":3.8,"risk":0.02,"tier":"Low","driver":"Manager & feedback","baseK":196},{"id":"E037","name":"George Sharma","lob":"Wealth Management","level":"Vice President","tenure":2.4,"perf":3,"compa":0.96,"compSent":4.4,"careerSent":4.3,"mgrSent":4.2,"workload":3.5,"risk":0.01,"tier":"Low","driver":"Workload & flexibility","baseK":264},{"id":"E038","name":"Oliver Marino","lob":"Wealth Management","level":"Associate","tenure":1.5,"perf":3,"compa":1.01,"compSent":4.8,"careerSent":4.6,"mgrSent":3.9,"workload":3.8,"risk":0.01,"tier":"Low","driver":"Workload & flexibility","baseK":187},{"id":"E039","name":"George Ali","lob":"Wealth Management","level":"Director","tenure":1,"perf":3,"compa":1.05,"compSent":4,"careerSent":3.5,"mgrSent":3.6,"workload":3.1,"risk":0.05,"tier":"Low","driver":"Workload & flexibility","baseK":420},{"id":"E040","name":"Claire Costa","lob":"Wealth Management","level":"Managing Director","tenure":1.4,"perf":3,"compa":1.04,"compSent":3.3,"careerSent":2.5,"mgrSent":3,"workload":2.6,"risk":0.23,"tier":"Moderate","driver":"Career & advancement","baseK":676},{"id":"E041","name":"Elena Okafor","lob":"Wealth Management","level":"Analyst","tenure":2.4,"perf":2,"compa":0.93,"compSent":3,"careerSent":3.2,"mgrSent":3,"workload":3.4,"risk":0.2,"tier":"Moderate","driver":"Comp fairness","baseK":119},{"id":"E042","name":"Hana Ali","lob":"Wealth Management","level":"Director","tenure":7.2,"perf":3,"compa":0.97,"compSent":3,"careerSent":3,"mgrSent":3.3,"workload":3,"risk":0.09,"tier":"Low","driver":"Comp fairness","baseK":388},{"id":"E043","name":"George Ellis","lob":"Consumer Banking","level":"Vice President","tenure":3.8,"perf":3,"compa":0.94,"compSent":2.5,"careerSent":1.7,"mgrSent":2.5,"workload":3.3,"risk":0.32,"tier":"Moderate","driver":"Career & advancement","baseK":259},{"id":"E044","name":"Hana Novak","lob":"Consumer Banking","level":"Vice President","tenure":0.9,"perf":3,"compa":1,"compSent":3.7,"careerSent":3.7,"mgrSent":3.3,"workload":4.2,"risk":0.02,"tier":"Low","driver":"Manager & feedback","baseK":275},{"id":"E045","name":"Anya Whitfield","lob":"Consumer Banking","level":"Vice President","tenure":10.9,"perf":4,"compa":1.02,"compSent":3.7,"careerSent":3.3,"mgrSent":3.6,"workload":3.7,"risk":0.02,"tier":"Low","driver":"Career & advancement","baseK":281},{"id":"E046","name":"Ingrid Rahman","lob":"Consumer Banking","level":"Vice President","tenure":1.3,"perf":4,"compa":1.09,"compSent":2.9,"careerSent":3.6,"mgrSent":3.4,"workload":3.1,"risk":0.07,"tier":"Low","driver":"Comp fairness","baseK":300},{"id":"E047","name":"Aisha Nassar","lob":"Consumer Banking","level":"Managing Director","tenure":4.3,"perf":3,"compa":1.01,"compSent":3.7,"careerSent":4.3,"mgrSent":4.6,"workload":5,"risk":0,"tier":"Low","driver":"Comp fairness","baseK":657},{"id":"E048","name":"Aisha Sharma","lob":"Consumer Banking","level":"Analyst","tenure":3.2,"perf":2,"compa":1.02,"compSent":2.7,"careerSent":2.9,"mgrSent":2.2,"workload":1.9,"risk":0.29,"tier":"Moderate","driver":"Workload & flexibility","baseK":131},{"id":"E049","name":"Sofia Pierce","lob":"Consumer Banking","level":"Vice President","tenure":2.1,"perf":3,"compa":1.04,"compSent":3.8,"careerSent":2.9,"mgrSent":3.6,"workload":3,"risk":0.07,"tier":"Low","driver":"Career & advancement","baseK":286},{"id":"E050","name":"Nora Whitmore","lob":"Consumer Banking","level":"Analyst","tenure":9.8,"perf":3,"compa":0.95,"compSent":2.7,"careerSent":3.6,"mgrSent":2.4,"workload":3.2,"risk":0.08,"tier":"Low","driver":"Comp fairness","baseK":122},{"id":"E051","name":"Omar Brady","lob":"Consumer Banking","level":"Director","tenure":3.1,"perf":2,"compa":1.07,"compSent":4.4,"careerSent":4.5,"mgrSent":4.5,"workload":4.6,"risk":0,"tier":"Low","driver":"Workload & flexibility","baseK":428},{"id":"E052","name":"Sean Khan","lob":"Consumer Banking","level":"Associate","tenure":3.4,"perf":3,"compa":1.05,"compSent":4.1,"careerSent":3.9,"mgrSent":4.4,"workload":4.3,"risk":0.01,"tier":"Low","driver":"Workload & flexibility","baseK":194},{"id":"E053","name":"David Eze","lob":"Consumer Banking","level":"Director","tenure":3.3,"perf":3,"compa":0.93,"compSent":1.7,"careerSent":2.6,"mgrSent":3.1,"workload":2.6,"risk":0.26,"tier":"Moderate","driver":"Comp fairness","baseK":372},{"id":"E054","name":"Daniel Bennett","lob":"Consumer Banking","level":"Analyst","tenure":4.8,"perf":3,"compa":0.89,"compSent":3.8,"careerSent":3.6,"mgrSent":4,"workload":4.3,"risk":0.01,"tier":"Low","driver":"Comp fairness","baseK":114},{"id":"E055","name":"Daniel Cohen","lob":"Consumer Banking","level":"Director","tenure":1.1,"perf":3,"compa":0.96,"compSent":3.2,"careerSent":3.1,"mgrSent":3.3,"workload":3.8,"risk":0.08,"tier":"Low","driver":"Comp fairness","baseK":384},{"id":"E056","name":"Sam Laurent","lob":"Consumer Banking","level":"Vice President","tenure":1.4,"perf":3,"compa":0.99,"compSent":2.8,"careerSent":3.2,"mgrSent":3.1,"workload":3.4,"risk":0.11,"tier":"Low","driver":"Comp fairness","baseK":272},{"id":"E057","name":"Sofia Reyes","lob":"Technology","level":"Associate","tenure":8.5,"perf":3,"compa":0.95,"compSent":2.9,"careerSent":2.9,"mgrSent":3.7,"workload":3.9,"risk":0.08,"tier":"Low","driver":"Comp fairness","baseK":176},{"id":"E058","name":"Omar Cohen","lob":"Technology","level":"Associate","tenure":1.2,"perf":3,"compa":1.01,"compSent":3.2,"careerSent":2.9,"mgrSent":3.1,"workload":3.3,"risk":0.16,"tier":"Low","driver":"Career & advancement","baseK":187},{"id":"E059","name":"Amara Petrova","lob":"Technology","level":"Director","tenure":3.4,"perf":3,"compa":1.06,"compSent":2.6,"careerSent":1.7,"mgrSent":2.8,"workload":2.2,"risk":0.45,"tier":"High","driver":"Career & advancement","baseK":424},{"id":"E060","name":"Claire Chen","lob":"Technology","level":"Director","tenure":2.2,"perf":3,"compa":1.06,"compSent":3.6,"careerSent":3.8,"mgrSent":3.1,"workload":4.2,"risk":0.05,"tier":"Low","driver":"Manager & feedback","baseK":424},{"id":"E061","name":"Hana Lindqvist","lob":"Technology","level":"Analyst","tenure":1.9,"perf":4,"compa":1.07,"compSent":3.4,"careerSent":3.4,"mgrSent":3.7,"workload":3.3,"risk":0.08,"tier":"Low","driver":"Workload & flexibility","baseK":137},{"id":"E062","name":"Amara Sloane","lob":"Technology","level":"Analyst","tenure":3,"perf":4,"compa":0.95,"compSent":2.1,"careerSent":2.5,"mgrSent":2.8,"workload":2.8,"risk":0.67,"tier":"High","driver":"Comp fairness","baseK":122},{"id":"E063","name":"Mei Amini","lob":"Technology","level":"Managing Director","tenure":8.7,"perf":3,"compa":0.99,"compSent":3.9,"careerSent":3.3,"mgrSent":3.6,"workload":3.5,"risk":0.03,"tier":"Low","driver":"Workload & flexibility","baseK":644},{"id":"E064","name":"Ingrid Sloane","lob":"Technology","level":"Director","tenure":10.3,"perf":3,"compa":1,"compSent":2.7,"careerSent":3.4,"mgrSent":2.6,"workload":2.5,"risk":0.11,"tier":"Low","driver":"Workload & flexibility","baseK":400},{"id":"E065","name":"Ivan Barrow","lob":"Technology","level":"Analyst","tenure":10.7,"perf":3,"compa":0.9,"compSent":3.8,"careerSent":3.6,"mgrSent":3.7,"workload":4.1,"risk":0.02,"tier":"Low","driver":"Comp fairness","baseK":115},{"id":"E066","name":"Robert Eze","lob":"Technology","level":"Analyst","tenure":3.5,"perf":3,"compa":1.02,"compSent":4.2,"careerSent":3.7,"mgrSent":3.7,"workload":4,"risk":0.02,"tier":"Low","driver":"Manager & feedback","baseK":131},{"id":"E067","name":"Tara Doyle","lob":"Technology","level":"Associate","tenure":1.4,"perf":4,"compa":1.08,"compSent":3.4,"careerSent":2.9,"mgrSent":3.8,"workload":3.8,"risk":0.09,"tier":"Low","driver":"Career & advancement","baseK":200},{"id":"E068","name":"Brian Nassar","lob":"Technology","level":"Vice President","tenure":10.2,"perf":3,"compa":1,"compSent":3,"careerSent":2.3,"mgrSent":3.5,"workload":3.1,"risk":0.11,"tier":"Low","driver":"Career & advancement","baseK":275},{"id":"E069","name":"Ivan Quinn","lob":"Technology","level":"Managing Director","tenure":5.8,"perf":3,"compa":1,"compSent":4.1,"careerSent":4.2,"mgrSent":3.9,"workload":4.7,"risk":0.01,"tier":"Low","driver":"Manager & feedback","baseK":650},{"id":"E070","name":"Leila Goldstein","lob":"Technology","level":"Vice President","tenure":5.5,"perf":3,"compa":1.01,"compSent":3.4,"careerSent":2.2,"mgrSent":4.1,"workload":3.4,"risk":0.09,"tier":"Low","driver":"Career & advancement","baseK":278},{"id":"E071","name":"Tara Katz","lob":"Technology","level":"Associate","tenure":1.4,"perf":2,"compa":1.02,"compSent":4.3,"careerSent":3.8,"mgrSent":4.2,"workload":3.2,"risk":0.04,"tier":"Low","driver":"Workload & flexibility","baseK":189},{"id":"E072","name":"Wei Mercer","lob":"Operations","level":"Analyst","tenure":6.2,"perf":2,"compa":1,"compSent":3.9,"careerSent":4,"mgrSent":3.7,"workload":4,"risk":0.01,"tier":"Low","driver":"Manager & feedback","baseK":128},{"id":"E073","name":"Chioma Doyle","lob":"Operations","level":"Managing Director","tenure":1.4,"perf":3,"compa":0.85,"compSent":3.5,"careerSent":3,"mgrSent":3.5,"workload":3.7,"risk":0.08,"tier":"Low","driver":"Comp fairness","baseK":553},{"id":"E074","name":"Sean Kim","lob":"Operations","level":"Director","tenure":8.5,"perf":2,"compa":1.03,"compSent":3.6,"careerSent":3.9,"mgrSent":3.6,"workload":3.1,"risk":0.03,"tier":"Low","driver":"Workload & flexibility","baseK":412},{"id":"E075","name":"Tara Fuentes","lob":"Operations","level":"Director","tenure":2.2,"perf":3,"compa":0.95,"compSent":2.8,"careerSent":2.6,"mgrSent":3,"workload":3.4,"risk":0.18,"tier":"Low","driver":"Career & advancement","baseK":380},{"id":"E076","name":"Chioma Okafor","lob":"Operations","level":"Vice President","tenure":5.1,"perf":3,"compa":1.03,"compSent":2,"careerSent":2.6,"mgrSent":2.8,"workload":2.2,"risk":0.24,"tier":"Moderate","driver":"Comp fairness","baseK":283},{"id":"E077","name":"Mark Cohen","lob":"Operations","level":"Vice President","tenure":1.6,"perf":4,"compa":1.05,"compSent":3.1,"careerSent":3,"mgrSent":3,"workload":3.8,"risk":0.09,"tier":"Low","driver":"Career & advancement","baseK":289},{"id":"E078","name":"Ivan Bennett","lob":"Operations","level":"Director","tenure":5.3,"perf":3,"compa":0.92,"compSent":2.5,"careerSent":1.9,"mgrSent":2.6,"workload":3,"risk":0.29,"tier":"Moderate","driver":"Career & advancement","baseK":368},{"id":"E079","name":"Beatriz Lindqvist","lob":"Operations","level":"Associate","tenure":4.4,"perf":3,"compa":0.9,"compSent":2.9,"careerSent":3.1,"mgrSent":3.4,"workload":3,"risk":0.07,"tier":"Low","driver":"Comp fairness","baseK":167},{"id":"E080","name":"Zara Marino","lob":"Operations","level":"Analyst","tenure":8.5,"perf":3,"compa":1.03,"compSent":2.1,"careerSent":3.1,"mgrSent":2.8,"workload":3.9,"risk":0.09,"tier":"Low","driver":"Comp fairness","baseK":132},{"id":"E081","name":"Maya Diallo","lob":"Operations","level":"Analyst","tenure":2,"perf":3,"compa":0.99,"compSent":3.4,"careerSent":3.5,"mgrSent":3.6,"workload":3.4,"risk":0.04,"tier":"Low","driver":"Workload & flexibility","baseK":127},{"id":"E082","name":"Priya Marino","lob":"Operations","level":"Vice President","tenure":1.4,"perf":3,"compa":0.99,"compSent":2.3,"careerSent":2.2,"mgrSent":2.1,"workload":2.2,"risk":0.5,"tier":"High","driver":"Career & advancement","baseK":272},{"id":"E083","name":"Aisha Whitmore","lob":"Operations","level":"Vice President","tenure":3.8,"perf":2,"compa":0.94,"compSent":3,"careerSent":3.1,"mgrSent":2.7,"workload":2.9,"risk":0.13,"tier":"Low","driver":"Comp fairness","baseK":259},{"id":"E084","name":"Peter Iyer","lob":"Risk & Compliance","level":"Vice President","tenure":7.6,"perf":2,"compa":1.03,"compSent":2.6,"careerSent":2.5,"mgrSent":2.7,"workload":3.1,"risk":0.24,"tier":"Moderate","driver":"Career & advancement","baseK":283},{"id":"E085","name":"Rosa Costa","lob":"Risk & Compliance","level":"Vice President","tenure":1,"perf":3,"compa":0.94,"compSent":3,"careerSent":3.3,"mgrSent":4.1,"workload":4.4,"risk":0.05,"tier":"Low","driver":"Comp fairness","baseK":259},{"id":"E086","name":"Ivan Amini","lob":"Risk & Compliance","level":"Analyst","tenure":1.3,"perf":3,"compa":0.97,"compSent":3.8,"careerSent":3.1,"mgrSent":3.7,"workload":3.2,"risk":0.06,"tier":"Low","driver":"Workload & flexibility","baseK":124},{"id":"E087","name":"George Tanaka","lob":"Risk & Compliance","level":"Vice President","tenure":2.8,"perf":3,"compa":1,"compSent":3.7,"careerSent":3.2,"mgrSent":3.2,"workload":3.5,"risk":0.06,"tier":"Low","driver":"Manager & feedback","baseK":275},{"id":"E088","name":"Elena Larsen","lob":"Risk & Compliance","level":"Analyst","tenure":1.1,"perf":3,"compa":1.02,"compSent":3,"careerSent":3.7,"mgrSent":3.7,"workload":3.9,"risk":0.04,"tier":"Low","driver":"Comp fairness","baseK":131},{"id":"E089","name":"Wei Tanaka","lob":"Risk & Compliance","level":"Managing Director","tenure":3.1,"perf":3,"compa":1.06,"compSent":4.3,"careerSent":4.3,"mgrSent":3.7,"workload":4,"risk":0.01,"tier":"Low","driver":"Manager & feedback","baseK":689},{"id":"E090","name":"Hana Volkov","lob":"Risk & Compliance","level":"Director","tenure":5.4,"perf":3,"compa":1.05,"compSent":2,"careerSent":1.8,"mgrSent":2.5,"workload":2.3,"risk":0.45,"tier":"High","driver":"Career & advancement","baseK":420},{"id":"E091","name":"Diego Liu","lob":"Risk & Compliance","level":"Associate","tenure":5.1,"perf":3,"compa":1,"compSent":3.5,"careerSent":4,"mgrSent":4.1,"workload":4.1,"risk":0.01,"tier":"Low","driver":"Comp fairness","baseK":185},{"id":"E092","name":"Rachel Larsen","lob":"Risk & Compliance","level":"Director","tenure":2.9,"perf":3,"compa":1.09,"compSent":4.6,"careerSent":3.9,"mgrSent":4.9,"workload":4.5,"risk":0.01,"tier":"Low","driver":"Workload & flexibility","baseK":436},{"id":"E093","name":"Julia Tanaka","lob":"Risk & Compliance","level":"Analyst","tenure":4.7,"perf":2,"compa":0.89,"compSent":3.1,"careerSent":4.8,"mgrSent":4.2,"workload":3.5,"risk":0.02,"tier":"Low","driver":"Comp fairness","baseK":114},{"id":"E094","name":"Simone Rahman","lob":"Finance & Treasury","level":"Vice President","tenure":9.9,"perf":3,"compa":0.99,"compSent":2.8,"careerSent":3,"mgrSent":2.8,"workload":3.6,"risk":0.09,"tier":"Low","driver":"Comp fairness","baseK":272},{"id":"E095","name":"Anya Reyes","lob":"Finance & Treasury","level":"Director","tenure":3,"perf":3,"compa":1.02,"compSent":3,"careerSent":2.6,"mgrSent":2.4,"workload":2.3,"risk":0.31,"tier":"Moderate","driver":"Career & advancement","baseK":408},{"id":"E096","name":"Hana Nassar","lob":"Finance & Treasury","level":"Managing Director","tenure":3.9,"perf":3,"compa":0.97,"compSent":3.9,"careerSent":3.8,"mgrSent":3.9,"workload":3.8,"risk":0.01,"tier":"Low","driver":"Workload & flexibility","baseK":631},{"id":"E097","name":"Oliver Pierce","lob":"Finance & Treasury","level":"Associate","tenure":3.3,"perf":3,"compa":1.02,"compSent":3.8,"careerSent":3.7,"mgrSent":3.7,"workload":3.7,"risk":0.02,"tier":"Low","driver":"Workload & flexibility","baseK":189},{"id":"E098","name":"Yuki Sutton","lob":"Finance & Treasury","level":"Analyst","tenure":5.1,"perf":3,"compa":0.96,"compSent":3.8,"careerSent":2.5,"mgrSent":3.3,"workload":3.6,"risk":0.06,"tier":"Low","driver":"Career & advancement","baseK":123},{"id":"E099","name":"Grace Iyer","lob":"Finance & Treasury","level":"Associate","tenure":1.5,"perf":2,"compa":1.04,"compSent":4.3,"careerSent":4.7,"mgrSent":3.8,"workload":4.2,"risk":0.01,"tier":"Low","driver":"Manager & feedback","baseK":192},{"id":"E100","name":"Ingrid Laurent","lob":"Finance & Treasury","level":"Analyst","tenure":2.4,"perf":3,"compa":0.97,"compSent":3.1,"careerSent":2.9,"mgrSent":3.6,"workload":4,"risk":0.09,"tier":"Low","driver":"Career & advancement","baseK":124}],"leavers":[{"id":"E017","q1":"Compensation","q2":1,"q3":3,"q4":4,"q5":"Yes","dest":"Private equity / buy-side","compJump":"+38%","lever":"A market-rate adjustment at year-end. My bonus was cut while my desk's revenue grew.","note":"match"},{"id":"E002","q1":"Compensation","q2":2,"q3":3,"q4":3,"q5":"Maybe","dest":"Competitor bank","compJump":"+22%","lever":"Guaranteed comp closer to the street. Two years of below-band bonuses decided it.","note":"match"},{"id":"E029","q1":"Career advancement","q2":3,"q3":1,"q4":2,"q5":"No","dest":"Competitor bank","compJump":"+15%","lever":"A credible MD timeline. I was told 'next year' three years running.","note":"match"},{"id":"E082","q1":"Manager relationship","q2":3,"q3":2,"q4":1,"q5":"Maybe","dest":"Fintech","compJump":"+8%","lever":"A different reporting line. My manager took credit for my team's work and blocked my mobility.","note":"mismatch-mgr"},{"id":"E059","q1":"Career advancement","q2":3,"q3":2,"q4":3,"q5":"Yes","dest":"Technology firm","compJump":"+12%","lever":"A real promotion path for senior engineers that doesn't require leaving Technology.","note":"match"},{"id":"E090","q1":"Work-life & flexibility","q2":4,"q3":2,"q4":3,"q5":"Yes","dest":"Insurance / asset manager","compJump":"0%","lever":"Keeping two remote days. The 5-day RTO mandate broke an arrangement I'd had for years.","note":"mismatch-flex"},{"id":"E026","q1":"Compensation","q2":1,"q3":3,"q4":4,"q5":"Yes","dest":"Private credit fund","compJump":"+45%","lever":"Nothing realistic - the buy-side gap at my level is structural. Deferred comp match would have helped.","note":"match"},{"id":"E034","q1":"Manager relationship","q2":4,"q3":3,"q4":1,"q5":"Yes","dest":"Competitor bank","compJump":"+5%","lever":"My old manager back. Everything changed after the March reorg - the survey data you have predates it.","note":"miss-stale"},{"id":"E025","q1":"Compensation","q2":3,"q3":4,"q4":4,"q5":"Yes","dest":"Hedge fund","compJump":"+30%","lever":"Honestly, nothing - I wasn't looking. A headhunter called with an offer I couldn't decline.","note":"miss-shock"},{"id":"E088","q1":"Personal / relocation","q2":4,"q3":4,"q4":4,"q5":"Yes","dest":"Same role, different city","compJump":"0%","lever":"A transfer to the Charlotte office. My partner's role moved; remote wasn't approved for my function.","note":"miss-shock"}]};
+const E = DATA.employees, L = DATA.leavers;
+const byId = Object.fromEntries(E.map(e => [e.id, e]));
+const REASON_DRIVER = {
+  "Compensation": "Comp fairness",
+  "Career advancement": "Career & advancement",
+  "Manager relationship": "Manager & feedback",
+  "Work-life & flexibility": "Workload & flexibility",
+  "Personal / relocation": null
+};
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const pct = x => Math.round(x * 100) + "%";
+const NS = "http://www.w3.org/2000/svg";
+
+/* ---------- tooltip ---------- */
+const tip = document.getElementById("tip");
+function bindTips(root) {
+  root.querySelectorAll("[data-tip]").forEach(el => {
+    el.addEventListener("mouseenter", () => { tip.innerHTML = el.dataset.tip; tip.style.display = "block"; });
+    el.addEventListener("mousemove", ev => {
+      const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+      let x = ev.clientX + pad, y = ev.clientY + pad;
+      if (x + w > innerWidth - 8) x = ev.clientX - w - pad;
+      if (y + h > innerHeight - 8) y = ev.clientY - h - pad;
+      tip.style.left = x + "px"; tip.style.top = y + "px";
+    });
+    el.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+  });
+}
+function svgEl(w, h) {
+  const s = document.createElementNS(NS, "svg");
+  s.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  s.setAttribute("width", "100%");
+  s.style.display = "block";
+  return s;
+}
+function add(parent, tag, attrs, text) {
+  const el = document.createElementNS(NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+
+/* ---------- 1. risk histogram ---------- */
+(function () {
+  const W = 520, H = 240, m = { t: 14, r: 12, b: 34, l: 34 };
+  const bw = 0.05, nb = 17;
+  const bins = Array.from({ length: nb }, () => 0);
+  E.forEach(e => bins[Math.min(nb - 1, Math.floor(e.risk / bw))]++);
+  const maxN = Math.max(...bins);
+  const svg = svgEl(W, H);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const y = n => m.t + ih - (n / maxN) * ih;
+  [0, 10, 20, 30].forEach(v => {
+    if (v <= maxN) {
+      add(svg, "line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: "gridline" });
+      add(svg, "text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end" }, v);
+    }
+  });
+  bins.forEach((n, i) => {
+    if (!n) return;
+    const x = m.l + (i * bw / (nb * bw)) * iw + 2;
+    const w = iw / nb - 4;
+    const barH = Math.max(2, ih * n / maxN);
+    add(svg, "rect", {
+      x, y: m.t + ih - barH, width: w, height: barH, rx: 3, class: "bar-hist",
+      "data-tip": `${pct(i * bw)}–${pct((i + 1) * bw)}: <b>${n}</b> employee${n > 1 ? "s" : ""}`
+    });
+  });
+  [[0.20, "Moderate ≥ 20%"], [0.40, "High ≥ 40%"]].forEach(([v, lab]) => {
+    const x = m.l + (v / (nb * bw)) * iw;
+    add(svg, "line", { x1: x, x2: x, y1: m.t, y2: m.t + ih, class: "thresh" });
+    add(svg, "text", { x: x + 4, y: m.t + 10 }, lab);
+  });
+  add(svg, "line", { x1: m.l, x2: W - m.r, y1: m.t + ih, y2: m.t + ih, class: "axisline" });
+  [0, 0.2, 0.4, 0.6, 0.8].forEach(v => {
+    add(svg, "text", { x: m.l + (v / (nb * bw)) * iw, y: H - 12, "text-anchor": "middle" }, pct(v));
+  });
+  document.getElementById("chart-hist").appendChild(svg);
+})();
+
+/* ---------- 2. avg risk by LOB (horizontal bars) ---------- */
+(function () {
+  const agg = {};
+  E.forEach(e => { (agg[e.lob] ||= []).push(e.risk); });
+  const rows = Object.entries(agg)
+    .map(([lob, v]) => ({ lob, avg: v.reduce((a, b) => a + b) / v.length, n: v.length }))
+    .sort((a, b) => b.avg - a.avg);
+  const W = 520, rowH = 27, m = { t: 6, r: 46, b: 6 }, labW = 168;
+  const H = m.t + rows.length * rowH + m.b;
+  const iw = W - labW - m.r;
+  const maxV = 0.25;
+  const svg = svgEl(W, H);
+  rows.forEach((r, i) => {
+    const yc = m.t + i * rowH + rowH / 2;
+    add(svg, "text", { x: labW - 10, y: yc + 4, "text-anchor": "end", class: "val" }, r.lob);
+    const w = Math.max(3, (r.avg / maxV) * iw);
+    add(svg, "rect", {
+      x: labW, y: yc - 8, width: w, height: 16, rx: 3, class: "bar-seq",
+      "data-tip": `<b>${esc(r.lob)}</b><br>avg predicted risk ${pct(r.avg)} · n=${r.n}`
+    });
+    add(svg, "text", { x: labW + w + 7, y: yc + 4, class: "val" }, pct(r.avg));
+  });
+  add(svg, "line", { x1: labW, x2: labW, y1: m.t, y2: H - m.b, class: "axisline" });
+  document.getElementById("chart-lob").appendChild(svg);
+})();
+
+/* ---------- 3. comp sentiment diverging by LOB ---------- */
+(function () {
+  const agg = {};
+  E.forEach(e => {
+    const a = (agg[e.lob] ||= { neg: 0, neu: 0, pos: 0, n: 0 });
+    a.n++;
+    if (e.compSent < 2.5) a.neg++; else if (e.compSent < 3.5) a.neu++; else a.pos++;
+  });
+  const rows = Object.entries(agg)
+    .map(([lob, a]) => ({ lob, neg: a.neg / a.n, neu: a.neu / a.n, pos: a.pos / a.n, n: a.n, cNeg: a.neg, cNeu: a.neu, cPos: a.pos }))
+    .sort((a, b) => b.neg - a.neg);
+  const W = 520, rowH = 27, m = { t: 6, r: 12, b: 22 }, labW = 168;
+  const H = m.t + rows.length * rowH + m.b;
+  const iw = W - labW - m.r;
+  const cx = labW + iw * 0.5, scale = iw * 0.46;
+  const svg = svgEl(W, H);
+  rows.forEach((r, i) => {
+    const yc = m.t + i * rowH + rowH / 2;
+    add(svg, "text", { x: labW - 10, y: yc + 4, "text-anchor": "end", class: "val" }, r.lob);
+    const halfNeu = r.neu * scale / 2;
+    const tipTxt = `<b>${esc(r.lob)}</b><br>negative ${r.cNeg} · neutral ${r.cNeu} · positive ${r.cPos} (of ${r.n})`;
+    add(svg, "rect", { x: cx - halfNeu, y: yc - 8, width: Math.max(0, r.neu * scale), height: 16, rx: 3, class: "div-mid", "data-tip": tipTxt });
+    if (r.neg) add(svg, "rect", { x: cx - halfNeu - r.neg * scale, y: yc - 8, width: Math.max(2, r.neg * scale) - 2, height: 16, rx: 3, class: "div-neg", "data-tip": tipTxt });
+    if (r.pos) add(svg, "rect", { x: cx + halfNeu + 2, y: yc - 8, width: Math.max(2, r.pos * scale) - 2, height: 16, rx: 3, class: "div-pos", "data-tip": tipTxt });
+  });
+  add(svg, "line", { x1: cx, x2: cx, y1: m.t, y2: H - m.b, class: "thresh" });
+  add(svg, "text", { x: cx, y: H - 6, "text-anchor": "middle" }, "← negative · share of LOB · positive →");
+  document.getElementById("chart-comp").appendChild(svg);
+})();
+
+/* ---------- 4. scatter: career sentiment vs risk ---------- */
+(function () {
+  const W = 520, H = 260, m = { t: 12, r: 14, b: 36, l: 40 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const x = v => m.l + ((v - 1) / 4) * iw;
+  const y = p => m.t + ih - (p / 0.85) * ih;
+  const svg = svgEl(W, H);
+  [0, 0.2, 0.4, 0.6, 0.8].forEach(v => {
+    add(svg, "line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: v ? "gridline" : "axisline" });
+    add(svg, "text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end" }, pct(v));
+  });
+  [1, 2, 3, 4, 5].forEach(v => add(svg, "text", { x: x(v), y: H - 14, "text-anchor": "middle" }, v));
+  add(svg, "text", { x: m.l + iw / 2, y: H - 2, "text-anchor": "middle" }, "career sentiment (pulse, 1–5)");
+  const cls = { High: "dot-high", Moderate: "dot-mod", Low: "dot-low" };
+  [...E].sort((a, b) => a.risk - b.risk).forEach(e => {
+    add(svg, "circle", {
+      cx: x(e.careerSent) + (Math.sin(e.id.charCodeAt(2) * 7 + e.id.charCodeAt(3)) * 5),
+      cy: y(e.risk), r: 4.5, class: cls[e.tier], opacity: 0.9,
+      "data-tip": `<b>${esc(e.name)}</b> · ${esc(e.level)}<br>${esc(e.lob)}<br>P(leave) ${pct(e.risk)} · ${e.tier} · driver: ${esc(e.driver)}`
+    });
+  });
+  document.getElementById("chart-scatter").appendChild(svg);
+})();
+
+/* ---------- 5. predicted driver mix (flagged) ---------- */
+(function () {
+  const flagged = E.filter(e => e.tier !== "Low");
+  const order = ["Career & advancement", "Comp fairness", "Manager & feedback", "Workload & flexibility"];
+  const catCls = ["cat-1", "cat-2", "cat-3", "cat-4"];
+  const counts = order.map(d => flagged.filter(e => e.driver === d).length);
+  const W = 1060, rowH = 30, m = { t: 6, r: 60, b: 6 }, labW = 210;
+  const H = m.t + order.length * rowH + m.b;
+  const iw = W - labW - m.r, maxV = Math.max(...counts);
+  const svg = svgEl(W, H);
+  order.forEach((d, i) => {
+    const yc = m.t + i * rowH + rowH / 2;
+    add(svg, "text", { x: labW - 10, y: yc + 4, "text-anchor": "end", class: "val" }, d);
+    const w = Math.max(3, (counts[i] / maxV) * iw);
+    add(svg, "rect", {
+      x: labW, y: yc - 9, width: w, height: 18, rx: 3, class: catCls[i],
+      "data-tip": `<b>${esc(d)}</b><br>predicted primary driver for ${counts[i]} of ${flagged.length} flagged`
+    });
+    add(svg, "text", { x: labW + w + 8, y: yc + 4, class: "val" }, counts[i] + " of " + flagged.length);
+  });
+  add(svg, "line", { x1: labW, x2: labW, y1: m.t, y2: H - m.b, class: "axisline" });
+  document.getElementById("chart-driver").appendChild(svg);
+})();
+
+/* ---------- roster table ---------- */
+(function () {
+  const tb = document.querySelector("#roster tbody");
+  const chip = t => t === "High" ? '<span class="chip high">High</span>' : t === "Moderate" ? '<span class="chip mod">Mod</span>' : '<span class="chip low">Low</span>';
+  const rows = [...E].sort((a, b) => b.risk - a.risk);
+  tb.innerHTML = rows.map(e => `<tr data-tier="${e.tier}">
+    <td class="mono">${e.id}</td><td>${esc(e.name)}</td><td>${esc(e.lob)}</td><td>${esc(e.level)}</td>
+    <td class="num mono">${e.tenure.toFixed(1)}y</td><td class="num mono">${e.perf}</td><td class="num mono">${e.compa.toFixed(2)}</td>
+    <td class="num mono">${e.compSent.toFixed(1)}</td><td class="num mono">${e.careerSent.toFixed(1)}</td>
+    <td class="num mono">${e.mgrSent.toFixed(1)}</td><td class="num mono">${e.workload.toFixed(1)}</td>
+    <td class="num mono"><b>${pct(e.risk)}</b></td><td>${chip(e.tier)}</td><td style="font-size:12.5px">${esc(e.driver)}</td>
+  </tr>`).join("");
+  document.querySelectorAll(".fbtn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".fbtn").forEach(b => b.setAttribute("aria-pressed", "false"));
+      btn.setAttribute("aria-pressed", "true");
+      const t = btn.dataset.tier;
+      tb.querySelectorAll("tr").forEach(tr => { tr.style.display = (t === "all" || tr.dataset.tier === t) ? "" : "none"; });
+    });
+  });
+})();
+
+/* ---------- leaver table ---------- */
+(function () {
+  const tb = document.querySelector("#leaver-table tbody");
+  const chip = t => t === "High" ? '<span class="chip high">High</span>' : t === "Moderate" ? '<span class="chip mod">Mod</span>' : '<span class="chip low">Low</span>';
+  tb.innerHTML = L.map(l => {
+    const e = byId[l.id];
+    let verdict;
+    if (l.note === "miss-shock") verdict = '<span class="verdict shock">◐ shock</span>';
+    else if (l.note === "miss-stale") verdict = '<span class="verdict diff">✗ stale data</span>';
+    else if (REASON_DRIVER[l.q1] === e.driver) verdict = '<span class="verdict ok">✓ confirms</span>';
+    else verdict = '<span class="verdict diff">✗ contradicts</span>';
+    return `<tr>
+      <td><b>${esc(e.name)}</b><br><span class="mono" style="color:var(--muted)">${e.id}${e.perf >= 4 ? " · top-rated" : ""}</span></td>
+      <td style="font-size:12.5px">${esc(e.lob)}<br>${esc(e.level)}</td>
+      <td class="num mono"><b>${pct(e.risk)}</b></td><td>${chip(e.tier)}</td>
+      <td style="font-size:12.5px">${esc(e.driver)}</td><td style="font-size:12.5px"><b>${esc(l.q1)}</b></td>
+      <td class="num mono">${l.q2}</td><td class="num mono">${l.q3}</td><td class="num mono">${l.q4}</td>
+      <td style="font-size:12.5px">${esc(l.q5)}</td>
+      <td style="font-size:12.5px">${esc(l.dest)}</td><td class="num mono">${esc(l.compJump)}</td>
+      <td>${verdict}</td>
+    </tr>`;
+  }).join("");
+})();
+
+/* ---------- reasons bar ---------- */
+(function () {
+  const counts = {};
+  L.forEach(l => counts[l.q1] = (counts[l.q1] || 0) + 1);
+  const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const W = 520, rowH = 30, m = { t: 6, r: 40, b: 6 }, labW = 200;
+  const H = m.t + rows.length * rowH + m.b;
+  const iw = W - labW - m.r, maxV = rows[0][1];
+  const svg = svgEl(W, H);
+  rows.forEach(([reason, n], i) => {
+    const yc = m.t + i * rowH + rowH / 2;
+    add(svg, "text", { x: labW - 10, y: yc + 4, "text-anchor": "end", class: "val" }, reason);
+    const w = Math.max(3, (n / maxV) * iw);
+    add(svg, "rect", { x: labW, y: yc - 9, width: w, height: 18, rx: 3, class: "bar-seq", "data-tip": `<b>${esc(reason)}</b>: ${n} of 10 leavers` });
+    add(svg, "text", { x: labW + w + 8, y: yc + 4, class: "val" }, n);
+  });
+  add(svg, "line", { x1: labW, x2: labW, y1: m.t, y2: H - m.b, class: "axisline" });
+  document.getElementById("chart-reasons").appendChild(svg);
+})();
+
+/* ---------- leaver Likert means ---------- */
+(function () {
+  const items = [
+    ["Q2 · comp was competitive", L.reduce((a, l) => a + l.q2, 0) / L.length],
+    ["Q3 · saw a career path", L.reduce((a, l) => a + l.q3, 0) / L.length],
+    ["Q4 · manager & feedback", L.reduce((a, l) => a + l.q4, 0) / L.length],
+  ];
+  const W = 520, rowH = 34, m = { t: 6, r: 44, b: 24 }, labW = 200;
+  const H = m.t + items.length * rowH + m.b;
+  const iw = W - labW - m.r;
+  const x = v => labW + ((v - 1) / 4) * iw;
+  const svg = svgEl(W, H);
+  add(svg, "line", { x1: x(3), x2: x(3), y1: m.t, y2: H - m.b, class: "thresh" });
+  items.forEach(([lab, v], i) => {
+    const yc = m.t + i * rowH + rowH / 2;
+    add(svg, "text", { x: labW - 10, y: yc + 4, "text-anchor": "end", class: "val" }, lab);
+    add(svg, "rect", { x: labW, y: yc - 8, width: Math.max(3, x(v) - labW), height: 16, rx: 3, class: "bar-seq", "data-tip": `<b>${esc(lab)}</b><br>mean ${v.toFixed(1)} of 5 across 10 leavers` });
+    add(svg, "text", { x: x(v) + 7, y: yc + 4, class: "val" }, v.toFixed(1));
+  });
+  [1, 2, 3, 4, 5].forEach(v => add(svg, "text", { x: x(v), y: H - 6, "text-anchor": "middle" }, v));
+  add(svg, "text", { x: x(3) + 4, y: m.t + 9 }, "neutral");
+  document.getElementById("chart-likert").appendChild(svg);
+})();
+
+/* ---------- lever quotes ---------- */
+(function () {
+  const el = document.getElementById("lever-quotes");
+  const picks = ["E029", "E082", "E090", "E034", "E026"];
+  el.innerHTML = picks.map(id => {
+    const l = L.find(x => x.id === id), e = byId[id];
+    return `<i>“${esc(l.lever)}”</i> <span class="mono-sm" style="color:var(--muted)">— ${esc(e.level)}, ${esc(e.lob)}</span>`;
+  }).join("<br>");
+})();
+
+/* ---------- dumbbell: weights before/after ---------- */
+(function () {
+  const rows = [
+    { d: "Career & advancement", a: 0.88, b: 0.85 },
+    { d: "Comp fairness", a: 0.62, b: 0.66 },
+    { d: "Manager & feedback", a: 0.48, b: 0.72 },
+    { d: "Workload & flexibility", a: 0.42, b: 0.58 },
+    { d: "Manager-change event", a: null, b: 0.55 },
+    { d: "External-offer index", a: null, b: 0.40 },
+  ];
+  const W = 520, rowH = 36, m = { t: 8, r: 20, b: 26 }, labW = 200;
+  const H = m.t + rows.length * rowH + m.b;
+  const iw = W - labW - m.r;
+  const x = v => labW + (v / 1.0) * iw;
+  const svg = svgEl(W, H);
+  [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
+    add(svg, "line", { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b, class: "gridline" });
+    add(svg, "text", { x: x(v), y: H - 8, "text-anchor": "middle" }, v.toFixed(2));
+  });
+  rows.forEach((r, i) => {
+    const yc = m.t + i * rowH + rowH / 2;
+    add(svg, "text", { x: labW - 10, y: yc + 4, "text-anchor": "end", class: "val" }, r.d);
+    if (r.a != null) {
+      add(svg, "line", { x1: x(r.a), x2: x(r.b), y1: yc, y2: yc, class: "dumb-line" });
+      add(svg, "circle", { cx: x(r.a), cy: yc, r: 6, class: "dumb-a", "data-tip": `<b>${esc(r.d)}</b><br>current weight ${r.a.toFixed(2)}` });
+    } else {
+      add(svg, "text", { x: x(r.b) + 12, y: yc + 4 }, "new");
+    }
+    add(svg, "circle", { cx: x(r.b), cy: yc, r: 6, class: "dumb-b", "data-tip": `<b>${esc(r.d)}</b><br>proposed weight ${r.b.toFixed(2)}${r.a != null ? ` (was ${r.a.toFixed(2)})` : " — new feature"}` });
+  });
+  document.getElementById("chart-dumbbell").appendChild(svg);
+})();
+
+bindTips(document);
+</script>
